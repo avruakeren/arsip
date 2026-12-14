@@ -171,7 +171,7 @@ function toDraft(project: Project | null, catalogNo: string): Draft {
       year: "",
       genres: "",
       status: "in_progress",
-      progressPct: "0",
+      progressPct: "",
       progressNote: "",
       dialogue: { enabled: false, done: "0", total: "", unit: "baris" },
       summary: "",
@@ -198,7 +198,8 @@ function toDraft(project: Project | null, catalogNo: string): Draft {
     year: String(project.year),
     genres: project.genres.join(", "),
     status: project.status,
-    progressPct: String(project.progressPct),
+    progressPct:
+      project.progressPct == null ? "" : String(project.progressPct),
     progressNote: project.progressNote ?? "",
     dialogue: {
       enabled: Boolean(project.dialogue),
@@ -652,7 +653,12 @@ export function ProjectForm({
               />
             </Field>
 
-            <Field label="Judul Jepang" htmlFor="titleJp" error={err("titleJp")}>
+            <Field
+              label="Judul Jepang"
+              htmlFor="titleJp"
+              error={err("titleJp")}
+              hint="Opsional — kosongkan bila tidak ada judul Jepang."
+            >
               <input
                 id="titleJp"
                 value={state.titleJp}
@@ -871,9 +877,8 @@ export function ProjectForm({
             <Field
               label="Progres total (%)"
               htmlFor="progressPct"
-              required
               error={err("progressPct")}
-              hint="Jangan dibulatkan naik."
+              hint="Opsional — kosongkan bila belum ada data progres. Jangan dibulatkan naik."
             >
               <input
                 id="progressPct"
@@ -883,6 +888,7 @@ export function ProjectForm({
                   update("progressPct", event.target.value)
                 }
                 className={inputClass}
+                placeholder="Mis. 12,5"
               />
             </Field>
 

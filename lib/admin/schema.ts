@@ -147,10 +147,19 @@ export const projectInputSchema = z.object({
     .max(2100, "Tahun maksimal 2100."),
   genres: z.array(text(40, "Genre")).max(12, "Maksimal 12 genre."),
   status: z.enum(projectStatusValues),
-  progressPct: z.coerce
-    .number()
-    .min(0, "Progres minimal 0.")
-    .max(100, "Progres maksimal 100."),
+  progressPct: z
+    .union([z.number(), z.string()])
+    .transform((value) => {
+      if (typeof value === "string" && value.trim() === "") return undefined;
+      return Number(String(value).replace(",", "."));
+    })
+    .refine(
+      (value) =>
+        value === undefined ||
+        (Number.isFinite(value) && value >= 0 && value <= 100),
+      "Progres harus antara 0 dan 100, atau kosongkan.",
+    )
+    .optional(),
   progressNote: optionalText(600, "Catatan progres"),
   dialogue: z
     .object({

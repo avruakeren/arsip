@@ -343,7 +343,7 @@ export async function saveProjectAction(
     release_year: project.year,
     genres: project.genres,
     status: project.status,
-    progress_pct: project.progressPct,
+    progress_pct: project.progressPct ?? 0,
     progress_note: project.progressNote ?? null,
     dialogue_done: project.dialogue?.done ?? null,
     dialogue_total: project.dialogue?.total ?? null,

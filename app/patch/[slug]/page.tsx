@@ -206,18 +206,21 @@ export default async function ProjectPage({
               },
               {
                 term: "Progres",
-                value: (
-                  <div>
-                    <p className="text-2xl font-semibold leading-none tracking-[-0.02em]">
-                      {formatPercent(project.progressPct)}
-                    </p>
-                    <ProgressBar
-                      value={project.progressPct}
-                      label={`Progres ${project.titleEn}`}
-                      className="mt-2.5 max-w-[120px]"
-                    />
-                  </div>
-                ),
+                value:
+                  project.progressPct != null ? (
+                    <div>
+                      <p className="text-2xl font-semibold leading-none tracking-[-0.02em]">
+                        {formatPercent(project.progressPct)}
+                      </p>
+                      <ProgressBar
+                        value={project.progressPct}
+                        label={`Progres ${project.titleEn}`}
+                        className="mt-2.5 max-w-[120px]"
+                      />
+                    </div>
+                  ) : (
+                    <span className="font-mono text-sm text-muted">—</span>
+                  ),
               },
               {
                 term: "Dialog",

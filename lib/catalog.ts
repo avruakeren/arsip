@@ -106,7 +106,9 @@ export function filterProjects(
         latestReleaseDate(b).localeCompare(latestReleaseDate(a)),
       );
     case "progress":
-      return result.sort((a, b) => b.progressPct - a.progressPct);
+      return result.sort(
+        (a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0),
+      );
     case "title":
       return result.sort((a, b) =>
         a.titleEn.localeCompare(b.titleEn, "en", { sensitivity: "base" }),

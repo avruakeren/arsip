@@ -47,19 +47,21 @@ export function FeaturedPanel({
           {platform?.short ?? project.platform} · {project.year}
         </p>
 
-        <div className="mt-7 max-w-sm">
-          <div className="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-            <span>Progres</span>
-            <span className="text-ink-2">
-              {formatPercent(project.progressPct)}
-            </span>
+        {project.progressPct != null ? (
+          <div className="mt-7 max-w-sm">
+            <div className="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+              <span>Progres</span>
+              <span className="text-ink-2">
+                {formatPercent(project.progressPct)}
+              </span>
+            </div>
+            <ProgressBar
+              value={project.progressPct}
+              label={`Progres ${project.titleEn}`}
+              className="mt-2.5"
+            />
           </div>
-          <ProgressBar
-            value={project.progressPct}
-            label={`Progres ${project.titleEn}`}
-            className="mt-2.5"
-          />
-        </div>
+        ) : null}
 
         <Link
           href={`/patch/${project.slug}`}

@@ -103,7 +103,7 @@ aplikasi.
 | `teamSlug` | Slug dari `content/teams.ts`. Tambahkan timnya dulu. |
 | `developer`, `publisher`, `year`, `genres` | Informasi game. |
 | `status` | `released`, `in_progress`, `hiatus`, atau `cancelled`. |
-| `progressPct` | 0–100. Harus mencerminkan bagian yang benar-benar selesai. |
+| `progressPct` | Opsional: 0–100 bila sudah dicatat. Kosongkan bila belum ada data. |
 | `dialogue` | Opsional: `{ done, total, unit }` untuk hitungan baris/bab. |
 | `summary` | Satu kalimat untuk kartu katalog. |
 | `description` | Array paragraf untuk halaman proyek. |

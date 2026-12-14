@@ -116,7 +116,8 @@ export interface Project {
   year: number;
   genres: string[];
   status: ProjectStatus;
-  progressPct: number;
+  /** Opsional: kosongkan bila progres belum dicatat. */
+  progressPct?: number;
   progressNote?: string;
   dialogue?: DialogueProgress;
   summary: string;

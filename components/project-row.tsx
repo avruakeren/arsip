@@ -42,14 +42,22 @@ export function ProjectRow({ project }: { project: Project }) {
         </div>
 
         <div className="order-5 col-span-2 flex items-center gap-3 lg:order-none lg:col-span-1">
-          <ProgressBar
-            value={project.progressPct}
-            label={`Progres ${project.titleEn}`}
-            className="flex-1"
-          />
-          <span className="w-10 shrink-0 text-right font-mono text-[10px] text-muted">
-            {formatPercent(project.progressPct)}
-          </span>
+          {project.progressPct != null ? (
+            <>
+              <ProgressBar
+                value={project.progressPct}
+                label={`Progres ${project.titleEn}`}
+                className="flex-1"
+              />
+              <span className="w-10 shrink-0 text-right font-mono text-[10px] text-muted">
+                {formatPercent(project.progressPct)}
+              </span>
+            </>
+          ) : (
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+              Progres belum dicatat
+            </span>
+          )}
         </div>
 
         <div className="order-4 flex items-center gap-2.5 justify-self-end lg:order-none lg:justify-self-start">
