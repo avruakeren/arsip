@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Plus, SignOut } from "@phosphor-icons/react/dist/ssr";
 import { SetupNotice } from "@/components/admin/setup-notice";
 import { signOutAction } from "@/lib/admin/actions";
+import { signOutLocalAction } from "@/lib/admin/local-actions";
 import { getAdminSession } from "@/lib/admin/data";
 
 export const metadata: Metadata = {
@@ -21,7 +22,14 @@ export default async function AdminLayout({
   const session = await getAdminSession();
 
   if (session.status === "unconfigured") return <SetupNotice />;
-  if (session.status === "signed-out") redirect("/masuk");
+  if (
+    session.status === "signed-out" ||
+    session.status === "local-signed-out"
+  ) {
+    redirect("/masuk");
+  }
+
+  const isLocal = session.status === "local-ready";
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 sm:px-6">
@@ -56,7 +64,7 @@ export default async function AdminLayout({
             <ArrowLeft size={12} weight="bold" aria-hidden />
             Situs
           </Link>
-          <form action={signOutAction}>
+          <form action={isLocal ? signOutLocalAction : signOutAction}>
             <button
               type="submit"
               className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs text-muted transition-colors hover:text-ink"

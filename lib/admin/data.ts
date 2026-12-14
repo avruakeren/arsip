@@ -1,14 +1,42 @@
 import { teams as seedTeams } from "@/content/teams";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  isLocalAdminAuthed,
+  isLocalAdminMode,
+  localProjects,
+  localTeams,
+  nextCatalogNoFrom,
+  readLocalStore,
+} from "@/lib/admin/local-store";
 import type { AdminTeamOption } from "@/lib/admin/shared";
 import type { Project, ProjectStatus } from "@/lib/types";
 
+type SupabaseClient =
+  NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
+
 export type AdminSession =
   | { status: "unconfigured"; supabase: null; user: null }
-  | { status: "signed-out"; supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>; user: null }
-  | { status: "ready"; supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>; user: { id: string; email?: string } };
+  | { status: "local-signed-out"; supabase: null; user: null }
+  | {
+      status: "local-ready";
+      supabase: null;
+      user: { id: string; email?: string };
+    }
+  | { status: "signed-out"; supabase: SupabaseClient; user: null }
+  | { status: "ready"; supabase: SupabaseClient; user: { id: string; email?: string } };
 
 export async function getAdminSession(): Promise<AdminSession> {
+  if (isLocalAdminMode()) {
+    const authed = await isLocalAdminAuthed();
+    return authed
+      ? {
+          status: "local-ready",
+          supabase: null,
+          user: { id: "local", email: "Mode lokal" },
+        }
+      : { status: "local-signed-out", supabase: null, user: null };
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "unconfigured", supabase: null, user: null };
 
@@ -26,7 +54,9 @@ export async function getAdminSession(): Promise<AdminSession> {
 
 export async function getAdminUser() {
   const session = await getAdminSession();
-  if (session.status !== "ready") return null;
+  if (session.status !== "ready" && session.status !== "local-ready") {
+    return null;
+  }
   return session.user;
 }
 
@@ -43,6 +73,20 @@ export async function listAdminProjects(): Promise<{
   projects: AdminProjectRow[];
   error: string | null;
 }> {
+  if (isLocalAdminMode()) {
+    const projects = localProjects(await readLocalStore())
+      .map((project) => ({
+        slug: project.slug,
+        catalog_no: project.catalogNo,
+        title_en: project.titleEn,
+        status: project.status,
+        updated_at: project.updatedAt,
+        is_sample: Boolean(project.isSample),
+      }))
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    return { projects, error: null };
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { projects: [], error: "unconfigured" };
 
@@ -59,6 +103,11 @@ export async function listAdminProjects(): Promise<{
 }
 
 export async function getAdminProject(slug: string): Promise<Project | null> {
+  if (isLocalAdminMode()) {
+    const projects = localProjects(await readLocalStore());
+    return projects.find((project) => project.slug === slug) ?? null;
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -83,6 +132,13 @@ export async function getAdminProject(slug: string): Promise<Project | null> {
 }
 
 export async function listTeamOptions(): Promise<AdminTeamOption[]> {
+  if (isLocalAdminMode()) {
+    return localTeams(await readLocalStore()).map(({ slug, name }) => ({
+      slug,
+      name,
+    }));
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return seedTeams.map(({ slug, name }) => ({ slug, name }));
@@ -101,6 +157,10 @@ export async function listTeamOptions(): Promise<AdminTeamOption[]> {
 }
 
 export async function nextCatalogNo(): Promise<string> {
+  if (isLocalAdminMode()) {
+    return nextCatalogNoFrom(localProjects(await readLocalStore()));
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) return "AP-001";
 

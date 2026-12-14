@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { platforms } from "@/content/platforms";
 import { teams as seedTeams } from "@/content/teams";
 import { hostFromUrl } from "@/lib/format";
@@ -13,25 +12,24 @@ import {
   type ProjectInput,
 } from "@/lib/admin/schema";
 import {
+  fieldErrorsFrom,
   MAX_SCREENSHOT_BYTES,
   SCREENSHOT_TYPES,
   type SaveState,
 } from "@/lib/admin/shared";
+import { isLocalAdminMode } from "@/lib/admin/local-store";
+import {
+  deleteProjectLocalAction,
+  saveProjectLocalAction,
+  signInLocalAction,
+  signOutLocalAction,
+} from "@/lib/admin/local-actions";
 
 const EXT_BY_TYPE: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
-
-function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = issue.path.join(".");
-    if (key && !result[key]) result[key] = issue.message;
-  }
-  return result;
-}
 
 function asFile(value: FormDataEntryValue | null): File | null {
   if (
@@ -227,6 +225,8 @@ export async function signInAction(
   _previous: SaveState,
   formData: FormData,
 ): Promise<SaveState> {
+  if (isLocalAdminMode()) return signInLocalAction(_previous, formData);
+
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
@@ -251,6 +251,8 @@ export async function signInAction(
 }
 
 export async function signOutAction() {
+  if (isLocalAdminMode()) return signOutLocalAction();
+
   const supabase = await createSupabaseServerClient();
   if (supabase) {
     await supabase.auth.signOut();
@@ -262,6 +264,8 @@ export async function saveProjectAction(
   _previous: SaveState,
   formData: FormData,
 ): Promise<SaveState> {
+  if (isLocalAdminMode()) return saveProjectLocalAction(_previous, formData);
+
   const { supabase, error: authError } = await requireWritableClient();
   if (!supabase) {
     return { status: "error", message: authError ?? "Tidak bisa menyimpan." };
@@ -488,6 +492,9 @@ export async function deleteProjectAction(
   _previous: SaveState,
   formData: FormData,
 ): Promise<SaveState> {
+  if (isLocalAdminMode())
+    return deleteProjectLocalAction(_previous, formData);
+
   const { supabase, error: authError } = await requireWritableClient();
   if (!supabase) {
     return { status: "error", message: authError ?? "Tidak bisa menghapus." };

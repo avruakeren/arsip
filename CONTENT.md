@@ -1,7 +1,23 @@
 # Mengelola konten
 
-Ada dua jalur: panel **`/admin`** (butuh Supabase) atau mengedit seed
-`content/projects.ts`. Situs publik selalu read-only.
+Ada dua jalur admin: **mode lokal** (tanpa Supabase, jalan di PC pengelola)
+dan **Supabase** (jalan di mana saja). Situs publik selalu read-only.
+
+## 1a. Mode lokal (tanpa Supabase, disarankan untuk mulai)
+
+Kalau anon key Supabase dikosongkan dan `ADMIN_LOCAL=1`, panel `/admin`
+berjalan penuh di mesin yang menjalankan `npm run dev` / `npm run start`:
+
+1. Isi `.env.local`: `ADMIN_LOCAL=1` dan `ADMIN_PASSWORD=<password pilihanmu>`.
+2. Buka `/masuk` di localhost, login dengan password itu (cookie 30 hari).
+3. Submit entri seperti biasa. Data ditulis ke `content/local-db.json`,
+   screenshot ke `public/tangkapan/<slug>/`.
+4. Commit dan push file-file itu — Vercel membaca `local-db.json` yang sama,
+   jadi entri langsung tayang setelah deploy.
+5. Mengisi anon key Supabase otomatis mematikan mode lokal (Supabase menang).
+
+Mode ini hanya untuk satu PC yang menjalankan server. Jangan aktifkan
+`ADMIN_LOCAL` di Vercel: filesystem serverless tidak persisten.
 
 ## 1. Menyiapkan Supabase dan panel admin
 

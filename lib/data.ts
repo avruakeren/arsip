@@ -10,13 +10,33 @@ let hasWarnedTeams = false;
 
 /**
  * Sumber data katalog.
- * - Env Supabase kosong  -> seed lokal di content/projects.ts
- * - Env Supabase terisi  -> view public.projects_full
- * - Query gagal          -> fallback ke seed, sekali per proses
+ * - Env Supabase lengkap -> view public.projects_full (database menang)
+ * - Ada content/local-db.json (mode admin lokal) -> file lokal
+ * - Selain itu -> seed di content/projects.ts
  */
+async function localOrSeedProjects(): Promise<Project[]> {
+  try {
+    const { localProjects, readLocalStore } =
+      await import("./admin/local-store");
+    return localProjects(await readLocalStore());
+  } catch {
+    return seedProjects;
+  }
+}
+
+async function localOrSeedTeams(): Promise<Team[]> {
+  try {
+    const { localTeams, readLocalStore } =
+      await import("./admin/local-store");
+    return localTeams(await readLocalStore());
+  } catch {
+    return seedTeams;
+  }
+}
+
 export async function loadProjects(): Promise<Project[]> {
   const supabase = getSupabaseClient();
-  if (!supabase) return seedProjects;
+  if (!supabase) return localOrSeedProjects();
 
   try {
     const { data, error } = await supabase
@@ -30,16 +50,16 @@ export async function loadProjects(): Promise<Project[]> {
       .map((row) => row.doc)
       .filter((doc): doc is Project => Boolean(doc?.slug));
 
-    return list.length > 0 ? list : seedProjects;
+    return list.length > 0 ? list : localOrSeedProjects();
   } catch (error) {
     if (!hasWarned) {
       hasWarned = true;
       console.warn(
-        "[arsip-patch] Supabase tidak bisa dibaca. Memakai seed lokal.",
+        "[arsip-patch] Supabase tidak bisa dibaca. Memakai data lokal.",
         error,
       );
     }
-    return seedProjects;
+    return localOrSeedProjects();
   }
 }
 
@@ -65,7 +85,7 @@ type TeamRow = {
  */
 export async function loadTeams(): Promise<Team[]> {
   const supabase = getSupabaseClient();
-  if (!supabase) return seedTeams;
+  if (!supabase) return localOrSeedTeams();
 
   try {
     const { data, error } = await supabase
@@ -102,10 +122,10 @@ export async function loadTeams(): Promise<Team[]> {
     if (!hasWarnedTeams) {
       hasWarnedTeams = true;
       console.warn(
-        "[arsip-patch] Tabel tim tidak bisa dibaca. Memakai seed lokal.",
+        "[arsip-patch] Tabel tim tidak bisa dibaca. Memakai data lokal.",
         error,
       );
     }
-    return seedTeams;
+    return localOrSeedTeams();
   }
 }

@@ -17,8 +17,12 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage() {
   const session = await getAdminSession();
 
-  if (session.status === "ready") redirect("/admin");
+  if (session.status === "ready" || session.status === "local-ready") {
+    redirect("/admin");
+  }
   if (session.status === "unconfigured") return <SetupNotice />;
+
+  const isLocal = session.status === "local-signed-out";
 
   return (
     <div className="mx-auto w-full max-w-[420px] px-4 py-16 sm:py-24">
@@ -38,12 +42,13 @@ export default async function LoginPage() {
           Masuk
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          Pakai akun yang dibuat di dashboard Supabase. Tidak ada pendaftaran
-          publik dan tidak ada pemulihan password dari halaman ini.
+          {isLocal
+            ? "Mode lokal di PC ini: pakai password ADMIN_PASSWORD dari .env.local. Kiriman disimpan ke file konten repo."
+            : "Pakai akun yang dibuat di dashboard Supabase. Tidak ada pendaftaran publik dan tidak ada pemulihan password dari halaman ini."}
         </p>
 
         <div className="mt-6">
-          <LoginForm />
+          <LoginForm variant={isLocal ? "local" : "supabase"} />
         </div>
       </div>
 

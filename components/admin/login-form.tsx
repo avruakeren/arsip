@@ -3,12 +3,17 @@
 import { useActionState } from "react";
 import { SignIn, WarningCircle } from "@phosphor-icons/react";
 import { signInAction } from "@/lib/admin/actions";
+import { signInLocalAction } from "@/lib/admin/local-actions";
 import { initialSaveState } from "@/lib/admin/shared";
 import { Field, inputClass } from "./fields";
 
-export function LoginForm() {
+export function LoginForm({
+  variant = "supabase",
+}: {
+  variant?: "supabase" | "local";
+}) {
   const [state, formAction, pending] = useActionState(
-    signInAction,
+    variant === "local" ? signInLocalAction : signInAction,
     initialSaveState,
   );
 
@@ -24,27 +29,42 @@ export function LoginForm() {
         </div>
       ) : null}
 
-      <Field label="Email" htmlFor="email" required>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className={inputClass}
-        />
-      </Field>
+      {variant === "local" ? (
+        <Field label="Password admin lokal" htmlFor="password" required>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className={inputClass}
+          />
+        </Field>
+      ) : (
+        <>
+          <Field label="Email" htmlFor="email" required>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              className={inputClass}
+            />
+          </Field>
 
-      <Field label="Password" htmlFor="password" required>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className={inputClass}
-        />
-      </Field>
+          <Field label="Password" htmlFor="password" required>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              className={inputClass}
+            />
+          </Field>
+        </>
+      )}
 
       <button
         type="submit"
