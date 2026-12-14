@@ -41,7 +41,7 @@ rilis, tautan, dan menyambungkan Supabase.
 | --- | --- |
 | `/` | Ringkasan arsip, pencarian, proyek terbaru, proyek berjalan |
 | `/patch` | Katalog dengan pencarian dan filter platform/status/format |
-| `/patch/[slug]` | Detail proyek, rilis, checksum, panduan, riwayat |
+| `/patch/[slug]` | Lembar proyek: status, rilis, checksum, peta patch, riwayat |
 | `/tim` | Daftar tim dan penerjemah |
 | `/tim/[slug]` | Profil tim dan proyeknya |
 | `/panduan` | Verifikasi ROM, format patch, etika, masalah umum |

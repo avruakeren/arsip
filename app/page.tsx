@@ -14,22 +14,10 @@ import { formatNumber } from "@/lib/format";
 import { legalNote } from "@/lib/site";
 
 const installSteps = [
-  {
-    title: "Cadangkan ROM",
-    body: "Simpan dump asli di folder terpisah. Jangan pernah menimpa berkas itu dengan hasil patch.",
-  },
-  {
-    title: "Cocokkan checksum",
-    body: "Hitung SHA-1 berkas sumber dan bandingkan dengan yang tercantum di halaman rilis.",
-  },
-  {
-    title: "Terapkan ke salinan",
-    body: "Pakai Flips, UniPatcher, atau tool yang sesuai format. Simpan hasilnya sebagai berkas baru.",
-  },
-  {
-    title: "Uji sebelum main",
-    body: "Kalau layar putih atau teks kacau, ulangi dari cadangan. Jangan menambal hasil yang sudah rusak.",
-  },
+  "Cadangkan ROM",
+  "Cocokkan checksum",
+  "Terapkan ke salinan",
+  "Uji sebelum main",
 ];
 
 export default async function HomePage() {
@@ -224,23 +212,18 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <ol className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+            <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
               {installSteps.map((step, index) => (
-                <li key={step.title} className="border-t-2 border-ink pt-3">
-                  <div className="flex items-baseline gap-3">
-                    <span
-                      aria-hidden
-                      className="font-display text-2xl leading-none text-accent"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="text-[15px] font-semibold tracking-[-0.01em]">
-                      {step.title}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {step.body}
-                  </p>
+                <li key={step} className="border-t-2 border-ink pt-3">
+                  <span
+                    aria-hidden
+                    className="font-display text-2xl leading-none text-accent"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-2 text-[15px] font-semibold tracking-[-0.01em]">
+                    {step}
+                  </h3>
                 </li>
               ))}
             </ol>
@@ -271,9 +254,6 @@ export default async function HomePage() {
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold tracking-[-0.01em]">
                     {team.name}
-                  </p>
-                  <p className="mt-1 line-clamp-1 text-xs text-muted group-hover:text-paper/55">
-                    {team.description}
                   </p>
                 </div>
                 <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-muted group-hover:text-paper/55">

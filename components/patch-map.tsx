@@ -96,9 +96,8 @@ export function PatchMapFigure({
         <span>{hex(window.end)}</span>
       </div>
 
-      <figcaption className="mt-4 max-w-xl text-xs leading-relaxed text-muted">
-        Setiap blok oranye adalah rentang byte yang ditulis ulang patch IPS.
-        Yang digambar hanya posisi dan panjangnya, bukan isi ROM.
+      <figcaption className="mt-3 max-w-xl font-mono text-[10px] uppercase leading-relaxed tracking-[0.06em] text-muted">
+        Oranye = byte yang ditulis ulang. Hanya posisi, bukan isi ROM.
       </figcaption>
     </figure>
   );
