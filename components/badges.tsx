@@ -6,11 +6,11 @@ import {
   type ProjectStatus,
 } from "@/lib/types";
 
-const statusStyles: Record<ProjectStatus, string> = {
-  released: "border border-current text-current",
-  in_progress: "border border-accent bg-accent text-accent-ink",
-  hiatus: "border border-current text-current opacity-65",
-  cancelled: "border border-muted bg-muted text-paper",
+const statusStyles: Record<ProjectStatus, { dot: string; text: string }> = {
+  released: { dot: "bg-ink-2", text: "text-ink-2" },
+  in_progress: { dot: "bg-accent", text: "text-accent" },
+  hiatus: { dot: "bg-muted", text: "text-muted" },
+  cancelled: { dot: "bg-line-2", text: "text-muted" },
 };
 
 export function StatusBadge({
@@ -22,11 +22,14 @@ export function StatusBadge({
   long?: boolean;
   className?: string;
 }) {
+  const style = statusStyles[status];
+
   return (
     <span
-      className={`inline-flex h-6 items-center whitespace-nowrap px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${statusStyles[status]} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none ${style.text} ${className}`}
       title={statusLabels[status]}
     >
+      <span aria-hidden className={`size-1.5 rounded-full ${style.dot}`} />
       {long ? statusLabels[status] : statusShortLabels[status]}
     </span>
   );
@@ -35,7 +38,7 @@ export function StatusBadge({
 export function SampleBadge({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex h-6 items-center whitespace-nowrap border border-dashed border-current px-2 font-mono text-[10px] uppercase tracking-[0.08em] opacity-70 ${className}`}
+      className={`whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-muted ${className}`}
       title="Entri contoh untuk memperlihatkan tata letak, bukan rilis nyata"
     >
       Contoh
@@ -52,7 +55,7 @@ export function FormatBadge({
 }) {
   return (
     <span
-      className={`inline-flex h-6 items-center whitespace-nowrap border border-current px-2 font-mono text-[10px] uppercase tracking-[0.08em] ${className}`}
+      className={`whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-muted ${className}`}
     >
       {patchFormatLabels[format]}
     </span>

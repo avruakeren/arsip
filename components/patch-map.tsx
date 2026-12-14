@@ -32,7 +32,7 @@ function Bars({
         height={height - 1}
         fill="none"
         stroke="currentColor"
-        strokeOpacity="0.35"
+        strokeOpacity="0.18"
       />
       {Array.from({ length: 8 }, (_, index) => (
         <line
@@ -42,7 +42,7 @@ function Bars({
           x2={(index * width) / 8}
           y2={height}
           stroke="currentColor"
-          strokeOpacity="0.14"
+          strokeOpacity="0.07"
         />
       ))}
       {map.blocks.map((block) => {
@@ -97,7 +97,7 @@ export function PatchMapFigure({
       </div>
 
       <figcaption className="mt-3 max-w-xl font-mono text-[10px] uppercase leading-relaxed tracking-[0.06em] text-muted">
-        Oranye = byte yang ditulis ulang. Hanya posisi, bukan isi ROM.
+        Ungu = byte yang ditulis ulang. Hanya posisi, bukan isi ROM.
       </figcaption>
     </figure>
   );

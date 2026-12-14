@@ -50,7 +50,7 @@ const limits = [
 export default function AboutPage() {
   return (
     <>
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <PageHeader
           title={
             <>
@@ -70,7 +70,7 @@ export default function AboutPage() {
         />
       </div>
 
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="grid gap-14 py-12 lg:grid-cols-2 lg:gap-16">
           <section aria-labelledby="dicatat">
             <SectionTitle id="dicatat" meta="01 · Isi arsip">
@@ -109,7 +109,7 @@ export default function AboutPage() {
               ))}
             </ul>
 
-            <div className="mt-7 border-l-4 border-accent bg-paper-2 py-4 pl-4 pr-4">
+            <div className="mt-7 rounded-md border border-line border-l-2 border-l-accent bg-surface px-5 py-4">
               <p className="caps text-muted">Disclaimer</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 {legalNote} {site.name} tidak berafiliasi dengan pemegang hak
@@ -131,7 +131,7 @@ export default function AboutPage() {
               >
                 <span
                   aria-hidden
-                  className="mb-2 block font-display text-xl leading-none text-accent"
+                  className="mb-2 block text-xl font-semibold leading-none text-accent"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -149,7 +149,7 @@ export default function AboutPage() {
             {[
               { term: "Tumpukan", detail: "Next.js 16, React 19, Tailwind CSS 4, TypeScript." },
               { term: "Data", detail: "Supabase opsional; tanpa itu, katalog dibaca dari seed lokal." },
-              { term: "Tipografi", detail: "Archivo, Archivo Black, dan IBM Plex Mono." },
+              { term: "Tipografi", detail: "Archivo dan IBM Plex Mono." },
               {
                 term: "Sumber proyek",
                 detail:
@@ -166,17 +166,17 @@ export default function AboutPage() {
           </dl>
         </section>
 
-        <div className="mt-14 flex flex-wrap gap-3 border-t-2 border-ink pt-6">
+        <div className="mt-14 flex flex-wrap gap-3 border-t border-line pt-6">
           <Link
             href="/patch"
-            className="inline-flex h-11 items-center gap-2 bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:translate-y-px"
+            className="inline-flex h-11 items-center gap-2 rounded-md bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-deep active:translate-y-px"
           >
             Jelajahi katalog
             <ArrowRight size={14} weight="bold" aria-hidden />
           </Link>
           <Link
             href="/kirim"
-            className="inline-flex h-11 items-center border-2 border-ink px-5 text-sm font-semibold transition-colors hover:bg-ink hover:text-paper active:translate-y-px"
+            className="inline-flex h-11 items-center rounded-md border border-line px-5 text-sm font-medium text-ink-2 transition-colors hover:border-line-2 hover:text-ink active:translate-y-px"
           >
             Kirim patch
           </Link>

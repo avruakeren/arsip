@@ -60,7 +60,7 @@ export function HashCopy({
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-2 underline decoration-1 underline-offset-4 transition-colors hover:text-accent-deep"
+          className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted transition-colors hover:text-accent"
         >
           {copied ? (
             <Check size={12} weight="bold" aria-hidden />
@@ -78,7 +78,7 @@ export function HashCopy({
         {failed ? "Gagal menyalin. Salin manual dari teks di atas." : ""}
       </p>
       {failed ? (
-        <p className="mt-2 text-xs text-accent-deep">
+        <p className="mt-2 text-xs text-accent">
           Peramban menolak akses papan klip. Salin manual dari teks di atas.
         </p>
       ) : null}

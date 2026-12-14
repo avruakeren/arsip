@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
+import { getPatchMap } from "@/lib/patch-map";
+import { formatBytes, formatPercent } from "@/lib/format";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -13,14 +15,12 @@ function fontFile(pkg: string, file: string) {
   );
 }
 
-const archivoBlack = fontFile(
-  "archivo-black",
-  "archivo-black-latin-400-normal.woff",
-);
 const archivoRegular = fontFile("archivo", "archivo-latin-400-normal.woff");
 const archivoSemiBold = fontFile("archivo", "archivo-latin-600-normal.woff");
 
 export default function OpengraphImage() {
+  const map = getPatchMap("summon-night-swordcraft-story");
+
   return new ImageResponse(
     (
       <div
@@ -29,18 +29,29 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#f1f0ea",
-          color: "#0e0e0c",
+          backgroundColor: "#09090b",
+          color: "#f4f4f6",
           padding: "56px 64px 48px",
           fontFamily: "Archivo",
+          position: "relative",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 4,
+            backgroundColor: "#cabaff",
+          }}
+        />
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderBottom: "2px solid #0e0e0c",
+            borderBottom: "1px solid #2f2f37",
             paddingBottom: "18px",
           }}
         >
@@ -52,9 +63,10 @@ export default function OpengraphImage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "#0e0e0c",
-                color: "#f1f0ea",
-                fontFamily: "Archivo Black",
+                backgroundColor: "#cabaff",
+                color: "#14101d",
+                fontFamily: "Archivo",
+                fontWeight: 700,
                 fontSize: 17,
               }}
             >
@@ -62,10 +74,10 @@ export default function OpengraphImage() {
             </div>
             <span
               style={{
-                fontFamily: "Archivo Black",
+                fontFamily: "Archivo",
+                fontWeight: 700,
                 fontSize: 19,
-                letterSpacing: "0.01em",
-                textTransform: "uppercase",
+                letterSpacing: "-0.01em",
               }}
             >
               Arsip Patch ID
@@ -76,7 +88,7 @@ export default function OpengraphImage() {
               fontSize: 15,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              color: "#5f5f56",
+              color: "#8a8a93",
             }}
           >
             Katalog terjemahan Indonesia
@@ -93,10 +105,10 @@ export default function OpengraphImage() {
               fontSize: 15,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "#5f5f56",
+              color: "#8a8a93",
             }}
           >
-            <div style={{ width: 10, height: 10, backgroundColor: "#f24a10" }} />
+            <div style={{ width: 10, height: 10, backgroundColor: "#cabaff" }} />
             GBA · SNES · NDS · PSP · PS1 · PC
           </div>
 
@@ -105,14 +117,15 @@ export default function OpengraphImage() {
               display: "flex",
               flexDirection: "column",
               marginTop: "18px",
-              fontFamily: "Archivo Black",
-              fontSize: 74,
-              lineHeight: 0.94,
+              fontFamily: "Archivo",
+              fontWeight: 600,
+              fontSize: 68,
+              lineHeight: 1.02,
               letterSpacing: "-0.035em",
             }}
           >
             <span>Patch Indonesia,</span>
-            <span style={{ color: "#f24a10" }}>biar tidak hilang.</span>
+            <span style={{ color: "#cabaff" }}>biar tidak hilang.</span>
           </div>
 
           <div
@@ -120,13 +133,37 @@ export default function OpengraphImage() {
               marginTop: "26px",
               fontSize: 23,
               lineHeight: 1.4,
-              color: "#5f5f56",
+              color: "#8a8a93",
               maxWidth: "830px",
             }}
           >
             Format patch, region ROM, dan SHA-1 tercatat. Hanya tautan, tanpa
             menyimpan ROM.
           </div>
+
+          {map ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: "auto",
+                borderTop: "1px solid #2f2f37",
+                paddingTop: "16px",
+                fontSize: 14,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#8a8a93",
+              }}
+            >
+              <div style={{ display: "flex", gap: "28px" }}>
+                <span>{map.blocks.length} blok</span>
+                <span>{formatBytes(map.patchedBytes)} ditulis</span>
+                <span>{formatPercent(map.coveragePct)} ROM</span>
+              </div>
+              <span style={{ color: "#cabaff" }}>Peta patch · IPS</span>
+            </div>
+          ) : null}
         </div>
 
         <div
@@ -134,16 +171,16 @@ export default function OpengraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            backgroundColor: "#0e0e0c",
-            color: "#f1f0ea",
-            padding: "18px 22px",
-            fontSize: 17,
+            color: "#8a8a93",
+            borderTop: "1px solid #2f2f37",
+            paddingTop: "16px",
+            fontSize: 15,
           }}
         >
           <span>{new URL(site.url).host}</span>
           <span
             style={{
-              color: "#f24a10",
+              color: "#cabaff",
               letterSpacing: "0.08em",
               fontSize: 15,
               fontFamily: "Archivo",
@@ -160,12 +197,6 @@ export default function OpengraphImage() {
       fonts: [
         { name: "Archivo", data: archivoRegular, weight: 400, style: "normal" },
         { name: "Archivo", data: archivoSemiBold, weight: 600, style: "normal" },
-        {
-          name: "Archivo Black",
-          data: archivoBlack,
-          weight: 400,
-          style: "normal",
-        },
       ],
     },
   );

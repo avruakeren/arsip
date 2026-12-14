@@ -57,7 +57,7 @@ const toc = [
 export default function PanduanPage() {
   return (
     <>
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <PageHeader
           title={
             <>
@@ -70,7 +70,7 @@ export default function PanduanPage() {
           meta={
             <a
               href="#urutan"
-              className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted hover:text-accent-deep"
+              className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted hover:text-accent"
             >
               Mulai dari urutan
               <ArrowDown size={14} weight="bold" aria-hidden />
@@ -79,7 +79,7 @@ export default function PanduanPage() {
         />
       </div>
 
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="grid gap-14 py-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
           <div className="min-w-0">
             <section aria-labelledby="urutan">
@@ -93,7 +93,7 @@ export default function PanduanPage() {
                     key={step}
                     className="grid grid-cols-[44px_1fr] gap-4 border-b border-line py-4 text-[15px] leading-relaxed text-ink-2"
                   >
-                    <span className="font-display text-xl leading-none text-accent">
+                    <span className="text-xl font-semibold leading-none text-accent">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span>{step}</span>
@@ -101,19 +101,19 @@ export default function PanduanPage() {
                 ))}
               </ol>
 
-              <div className="mt-7 bg-ink text-paper">
-                <div className="flex items-center justify-between gap-4 border-b border-paper/20 px-4 py-2.5">
-                  <p className="caps text-paper/50">Menghitung SHA-1</p>
+              <div className="mt-7 rounded-md border border-line bg-[#070709]">
+                <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-2.5">
+                  <p className="caps text-muted">Menghitung SHA-1</p>
                   <p className="font-mono text-[10px] text-accent">Terminal</p>
                 </div>
-                <pre className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed text-paper/90">
+                <pre className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed text-ink/90">
                   <code>{`# PowerShell (Windows)
 Get-FileHash .\\rom.gba -Algorithm SHA1
 
 # macOS / Linux
 shasum -a 1 rom.gba`}</code>
                 </pre>
-                <p className="border-t border-paper/15 px-4 py-3 text-xs leading-relaxed text-paper/55">
+                <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-muted">
                   PowerShell menulis hash dengan huruf besar. Huruf besar dan
                   kecil dianggap sama saat membandingkan.
                 </p>
@@ -129,7 +129,7 @@ shasum -a 1 rom.gba`}</code>
                 berkas untuk memaksa tool tertentu.
               </p>
 
-              <div className="mt-6 border-t-2 border-ink">
+              <div className="mt-6 border-t border-line">
                 {installGuideList.map((guide, index) => (
                   <details
                     key={guide.format}
@@ -141,7 +141,7 @@ shasum -a 1 rom.gba`}</code>
                         <span className="w-10 shrink-0 font-mono text-[10px] uppercase text-muted">
                           {guide.format}
                         </span>
-                        <span className="text-base font-semibold tracking-[-0.01em] group-hover:text-accent-deep">
+                        <span className="text-base font-semibold tracking-[-0.01em] group-hover:text-accent">
                           {guide.title}
                         </span>
                       </span>
@@ -178,7 +178,7 @@ shasum -a 1 rom.gba`}</code>
                         {guide.tools.map((tool) => (
                           <li
                             key={tool.name}
-                            className="border border-line px-2 py-1 text-xs text-ink-2"
+                            className="rounded border border-line px-2 py-1 text-xs text-ink-2"
                           >
                             {tool.name}
                             <span className="text-muted"> · {tool.platform}</span>
@@ -228,11 +228,11 @@ shasum -a 1 rom.gba`}</code>
               <SectionTitle id="masalah" meta="04 · Kalau gagal">
                 Masalah umum
               </SectionTitle>
-              <div className="mt-6 border-t-2 border-ink">
+              <div className="mt-6 border-t border-line">
                 {commonProblems.map((item) => (
                   <details key={item.question} className="group border-b border-line">
                     <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 py-3.5 marker:content-none">
-                      <span className="text-sm font-semibold leading-relaxed tracking-[-0.01em] group-hover:text-accent-deep">
+                      <span className="text-sm font-semibold leading-relaxed tracking-[-0.01em] group-hover:text-accent">
                         {item.question}
                       </span>
                       <span
@@ -253,14 +253,14 @@ shasum -a 1 rom.gba`}</code>
             <div className="mt-12 flex flex-wrap gap-3">
               <Link
                 href="/patch"
-                className="inline-flex h-11 items-center gap-2 bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:translate-y-px"
+                className="inline-flex h-11 items-center gap-2 rounded-md bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-deep active:translate-y-px"
               >
                 Buka katalog patch
                 <ArrowRight size={14} weight="bold" aria-hidden />
               </Link>
               <Link
                 href="/tentang"
-                className="inline-flex h-11 items-center border-2 border-ink px-5 text-sm font-semibold transition-colors hover:bg-ink hover:text-paper active:translate-y-px"
+                className="inline-flex h-11 items-center rounded-md border border-line px-5 text-sm font-medium text-ink-2 transition-colors hover:border-line-2 hover:text-ink active:translate-y-px"
               >
                 Kebijakan arsip
               </Link>
@@ -268,7 +268,7 @@ shasum -a 1 rom.gba`}</code>
           </div>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-24 border-t-2 border-ink pt-3">
+            <div className="sticky top-24 border-t border-line pt-3">
               <p className="caps text-muted">Di halaman ini</p>
               <nav aria-label="Daftar isi panduan" className="mt-3">
                 <ul className="space-y-2.5 text-sm">
@@ -276,11 +276,11 @@ shasum -a 1 rom.gba`}</code>
                     <li key={item.href}>
                       <a
                         href={item.href}
-                        className="group flex items-baseline gap-2.5 text-ink-2 decoration-1 underline-offset-4 hover:text-accent-deep hover:underline"
+                        className="group flex items-baseline gap-2.5 text-ink-2 transition-colors hover:text-accent"
                       >
                         <span
                           aria-hidden
-                          className="font-mono text-[10px] text-muted group-hover:text-accent-deep"
+                          className="font-mono text-[10px] text-muted group-hover:text-accent"
                         >
                           {String(index + 1).padStart(2, "0")}
                         </span>

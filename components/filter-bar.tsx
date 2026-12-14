@@ -29,7 +29,7 @@ const sortOptions = [
 ];
 
 const selectClass =
-  "h-9 border-2 border-ink bg-paper px-2 text-[13px] font-medium text-ink-2 transition-colors hover:border-accent focus-visible:border-accent";
+  "h-9 rounded-md border border-line bg-surface px-2.5 text-[12px] text-ink-2 transition-colors hover:border-line-2 focus-visible:border-accent";
 
 export function FilterBar({
   platforms,
@@ -73,12 +73,12 @@ export function FilterBar({
   }
 
   return (
-    <div className="border-y-2 border-ink bg-paper">
-      <div className="mx-auto max-w-[1240px] px-4 py-5 sm:px-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="border-y border-line">
+      <div className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <form
             role="search"
-            className="flex w-full max-w-xl border-2 border-ink bg-paper transition-colors focus-within:border-accent"
+            className="flex w-full max-w-md items-center gap-2 rounded-md border border-line bg-surface py-0.5 pl-3 pr-1 transition-colors focus-within:border-accent"
             onSubmit={(event) => {
               event.preventDefault();
               apply({ q: term.trim() });
@@ -88,10 +88,10 @@ export function FilterBar({
               Cari judul, tim, atau pengembang
             </label>
             <MagnifyingGlass
-              size={17}
+              size={16}
               weight="bold"
               aria-hidden
-              className="ml-3.5 shrink-0 self-center text-muted"
+              className="shrink-0 text-muted"
             />
             <input
               id="catalog-q"
@@ -100,7 +100,7 @@ export function FilterBar({
               value={term}
               onChange={(event) => setTerm(event.target.value)}
               placeholder="Cari judul, tim, atau pengembang"
-              className="h-11 w-full bg-transparent px-3 text-sm outline-none placeholder:text-muted/80"
+              className="h-9 w-full bg-transparent text-[13px] outline-none placeholder:text-muted/80"
             />
             {term ? (
               <button
@@ -110,14 +110,14 @@ export function FilterBar({
                   apply({ q: "" });
                 }}
                 aria-label="Hapus kata kunci"
-                className="mr-1 inline-flex size-8 items-center justify-center self-center text-muted hover:text-ink"
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded text-muted transition-colors hover:text-ink"
               >
-                <X size={14} weight="bold" aria-hidden />
+                <X size={13} weight="bold" aria-hidden />
               </button>
             ) : null}
             <button
               type="submit"
-              className="h-11 shrink-0 bg-ink px-4 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:translate-y-px"
+              className="h-8 shrink-0 rounded bg-surface-2 px-3 text-[12px] font-semibold text-accent transition-colors hover:text-ink"
             >
               Cari
             </button>
@@ -126,7 +126,7 @@ export function FilterBar({
           <div className="flex items-center gap-4">
             <p
               aria-live="polite"
-              className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted"
+              className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted"
             >
               {pending ? "Memuat…" : `${shown} / ${total} patch`}
             </p>
@@ -139,7 +139,7 @@ export function FilterBar({
                     router.replace(pathname, { scroll: false }),
                   );
                 }}
-                className="text-xs font-semibold text-accent-deep underline decoration-1 underline-offset-4 hover:text-ink"
+                className="text-xs font-medium text-accent transition-colors hover:text-ink"
               >
                 Reset
               </button>
@@ -147,16 +147,16 @@ export function FilterBar({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => apply({ platform: "" })}
               aria-pressed={platform === ""}
-              className={`inline-flex h-9 items-center gap-1.5 border-b-2 px-2.5 text-[13px] font-semibold transition-colors ${
+              className={`inline-flex h-8 items-center gap-1.5 border-b px-2.5 text-[13px] transition-colors ${
                 platform === ""
-                  ? "border-ink bg-ink text-paper"
-                  : "border-transparent text-ink-2 hover:border-ink"
+                  ? "border-accent text-ink"
+                  : "border-transparent text-muted hover:text-ink"
               }`}
             >
               Semua
@@ -168,10 +168,10 @@ export function FilterBar({
                 type="button"
                 onClick={() => apply({ platform: item.slug })}
                 aria-pressed={platform === item.slug}
-                className={`inline-flex h-9 items-center gap-1.5 border-b-2 px-2.5 text-[13px] font-semibold transition-colors ${
+                className={`inline-flex h-8 items-center gap-1.5 border-b px-2.5 text-[13px] transition-colors ${
                   platform === item.slug
-                    ? "border-ink bg-ink text-paper"
-                    : "border-transparent text-ink-2 hover:border-ink"
+                    ? "border-accent text-ink"
+                    : "border-transparent text-muted hover:text-ink"
                 }`}
               >
                 {item.short}

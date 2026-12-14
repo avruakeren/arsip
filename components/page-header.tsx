@@ -12,20 +12,18 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={`pb-10 pt-12 sm:pt-16 ${className}`}>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-        <div className="max-w-3xl">
-          <h1 className="font-display text-[clamp(2.5rem,6.4vw,4.5rem)] leading-[0.88] tracking-[-0.035em] text-balance-tight">
-            {title}
-          </h1>
-          {intro ? (
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted">
-              {intro}
-            </p>
-          ) : null}
-        </div>
-        {meta ? <div className="shrink-0">{meta}</div> : null}
+    <header className={`flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-10 pt-12 sm:pt-16 ${className}`}>
+      <div className="max-w-2xl">
+        <h1 className="text-balance-tight text-[clamp(2rem,4.6vw,3.2rem)] font-semibold leading-[1.02]">
+          {title}
+        </h1>
+        {intro ? (
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+            {intro}
+          </p>
+        ) : null}
       </div>
+      {meta ? <div className="shrink-0">{meta}</div> : null}
     </header>
   );
 }
@@ -43,16 +41,16 @@ export function SectionTitle({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-6 border-t-2 border-ink pt-3 ${className}`}
+      className={`flex items-baseline justify-between gap-6 border-t border-line pt-4 ${className}`}
     >
       <h2
         id={id}
-        className="font-display text-2xl leading-none tracking-[-0.02em] sm:text-[1.75rem]"
+        className="text-lg font-semibold leading-none tracking-[-0.02em] sm:text-xl"
       >
         {children}
       </h2>
       {meta ? (
-        <p className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-muted sm:block">
+        <p className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-muted sm:block">
           {meta}
         </p>
       ) : null}

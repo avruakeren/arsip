@@ -44,10 +44,10 @@ export default async function TeamPage({
 
   return (
     <>
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <Link
           href="/tim"
-          className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted decoration-1 underline-offset-4 hover:text-ink hover:underline"
+          className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft size={14} weight="bold" aria-hidden />
           Semua tim
@@ -57,14 +57,7 @@ export default async function TeamPage({
           className="pt-6"
           title={team.name}
           intro={team.description}
-          meta={
-            <div className="text-right">
-              <p className="font-display text-[3.5rem] leading-none tracking-[-0.03em]">
-                {String(list.length).padStart(2, "0")}
-              </p>
-              <p className="caps mt-2 text-muted">Proyek</p>
-            </div>
-          }
+          meta={<p className="caps text-muted">{String(list.length).padStart(2, "0")} proyek</p>}
         />
 
         {team.members?.length ? (
@@ -82,7 +75,7 @@ export default async function TeamPage({
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="inline-flex items-center gap-1.5 border-2 border-ink px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-ink hover:text-paper"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"
                 >
                   {link.label}
                   <ArrowSquareOut size={12} weight="bold" aria-hidden />
@@ -99,12 +92,12 @@ export default async function TeamPage({
 
       <section
         aria-labelledby="proyek"
-        className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6"
+        className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6"
       >
-        <div className="flex items-baseline justify-between gap-6 border-t-2 border-ink pt-3">
+        <div className="flex items-baseline justify-between gap-6 border-t border-line pt-4">
           <h2
             id="proyek"
-            className="font-display text-2xl leading-none tracking-[-0.02em]"
+            className="text-lg font-semibold leading-none tracking-[-0.02em]"
           >
             Proyek
           </h2>

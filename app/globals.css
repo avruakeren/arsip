@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f1f0ea;
-  --color-paper-2: #e6e4db;
-  --color-ink: #0e0e0c;
-  --color-ink-2: #22221e;
-  --color-muted: #5f5f56;
-  --color-line: #c6c4b8;
-  --color-accent: #f24a10;
-  --color-accent-deep: #a82b05;
-  --color-accent-ink: #0e0e0c;
+  --color-paper: #09090b;
+  --color-paper-2: #0d0d10;
+  --color-surface: #101013;
+  --color-surface-2: #151519;
+  --color-ink: #f4f4f6;
+  --color-ink-2: #c7c7cd;
+  --color-muted: #8a8a93;
+  --color-line: #212126;
+  --color-line-2: #2f2f37;
+  --color-accent: #cabaff;
+  --color-accent-deep: #b9a3ff;
+  --color-accent-ink: #14101d;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo-black), var(--font-archivo), ui-sans-serif,
-    system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", monospace;
 
   --radius-none: 0;
@@ -31,6 +33,13 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
 
   ::selection {
@@ -58,18 +67,18 @@
   }
 }
 
-/* Label teknis: dipakai untuk header tabel dan angka, bukan untuk semua judul. */
+/* Label teknis: dipakai hemat, hanya untuk meta dan header tabel. */
 @utility caps {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.4;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 @utility text-balance-tight {
   text-wrap: balance;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 /* Garis tick, motif dari peta patch. */
@@ -110,5 +119,12 @@
 
   body {
     background: #fff;
+    color: #111;
+  }
+
+  * {
+    color: #111 !important;
+    border-color: #999 !important;
+    background: transparent !important;
   }
 }

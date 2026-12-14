@@ -12,18 +12,18 @@ export function ProjectRow({ project }: { project: Project }) {
   return (
     <Link
       href={`/patch/${project.slug}`}
-      className="group block border-b border-line transition-colors hover:bg-ink hover:text-paper focus-visible:outline-offset-[-2px]"
+      className="group block border-b border-line transition-colors hover:border-line-2 focus-visible:outline-offset-[-2px]"
     >
-      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-2 py-4 lg:grid-cols-[76px_minmax(0,1fr)_150px_150px_96px_92px] lg:gap-x-5">
-        <span className="order-1 col-span-2 font-mono text-[11px] text-muted group-hover:text-paper/55 lg:order-none lg:col-span-1">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2.5 py-5 lg:grid-cols-[68px_minmax(0,1fr)_130px_150px_104px_86px] lg:gap-x-6">
+        <span className="order-1 col-span-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted lg:order-none lg:col-span-1">
           {project.catalogNo}
         </span>
 
         <div className="order-2 col-span-2 min-w-0 lg:order-none lg:col-span-1">
-          <h3 className="text-[17px] font-semibold leading-tight tracking-[-0.01em] decoration-1 underline-offset-4 group-hover:underline md:text-lg">
+          <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em] transition-colors group-hover:text-accent sm:text-base">
             {project.titleEn}
           </h3>
-          <p className="mt-1 truncate text-xs text-muted group-hover:text-paper/55">
+          <p className="mt-1 truncate text-xs text-muted">
             {project.titleJp ? (
               <span lang="ja">{project.titleJp}</span>
             ) : (
@@ -35,7 +35,7 @@ export function ProjectRow({ project }: { project: Project }) {
         </div>
 
         <div className="order-3 lg:order-none">
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2 group-hover:text-paper/80">
+          <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-2">
             {platform?.short ?? project.platform}
             {release ? ` · ${patchFormatLabels[release.format]}` : ""}
           </p>
@@ -47,17 +47,17 @@ export function ProjectRow({ project }: { project: Project }) {
             label={`Progres ${project.titleEn}`}
             className="flex-1"
           />
-          <span className="w-12 shrink-0 text-right font-mono text-[11px] text-muted group-hover:text-paper/55">
+          <span className="w-10 shrink-0 text-right font-mono text-[10px] text-muted">
             {formatPercent(project.progressPct)}
           </span>
         </div>
 
-        <div className="order-4 flex items-center justify-end gap-1.5 justify-self-end lg:order-none lg:justify-self-start">
+        <div className="order-4 flex items-center gap-2.5 justify-self-end lg:order-none lg:justify-self-start">
           {project.isSample ? <SampleBadge /> : null}
           <StatusBadge status={project.status} />
         </div>
 
-        <span className="order-6 col-span-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted group-hover:text-paper/55 lg:order-none lg:col-span-1 lg:text-right">
+        <span className="order-6 col-span-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted lg:order-none lg:col-span-1 lg:text-right">
           <span className="lg:hidden">Diperbarui </span>
           {formatDate(project.updatedAt)}
         </span>

@@ -30,7 +30,7 @@ const rules = [
 export default function SubmitPage() {
   return (
     <>
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <PageHeader
           title={
             <>
@@ -41,15 +41,15 @@ export default function SubmitPage() {
           }
           intro="Fase pertama sengaja read-only: semua entri diperiksa manual dulu, jadi belum ada akun atau antrean moderasi."
           meta={
-            <span className="inline-flex items-center gap-2 border-2 border-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em]">
-              <Clock size={14} weight="bold" aria-hidden />
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+              <Clock size={13} weight="bold" aria-hidden />
               Fase berikutnya
             </span>
           }
         />
       </div>
 
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="grid gap-14 py-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
           <div className="min-w-0">
             <section aria-labelledby="siapkan">
@@ -80,10 +80,10 @@ export default function SubmitPage() {
               </SectionTitle>
               <ol className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
                 {rules.map((item, index) => (
-                  <li key={item.slice(0, 24)} className="border-t-2 border-ink pt-3">
+                  <li key={item.slice(0, 24)} className="border-t border-line pt-4">
                     <span
                       aria-hidden
-                      className="font-display text-xl leading-none text-accent"
+                      className="text-xl font-semibold leading-none text-accent"
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -106,18 +106,18 @@ export default function SubmitPage() {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="bg-ink p-5 text-paper">
-              <p className="caps text-paper/50">Status</p>
-              <p className="mt-3 text-sm leading-relaxed text-paper/70">
+            <div className="rounded-md border border-line bg-surface p-5">
+              <p className="caps text-muted">Status</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">
                 Formulir belum menerima kiriman. Tidak ada alamat surel atau
                 kanal kontak resmi yang bisa dipakai saat ini.
               </p>
-              <p className="mt-4 border-t border-paper/20 pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-accent">
+              <p className="mt-4 border-t border-line pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-accent">
                 Read-only · fase 1
               </p>
               <Link
                 href="/patch"
-                className="mt-5 flex h-10 items-center justify-center border-2 border-paper/40 text-sm font-semibold transition-colors hover:border-paper hover:bg-paper hover:text-ink active:translate-y-px"
+                className="mt-5 flex h-10 items-center justify-center rounded-md border border-line text-sm font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent active:translate-y-px"
               >
                 Lihat katalog yang ada
               </Link>

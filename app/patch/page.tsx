@@ -11,7 +11,6 @@ import {
   filterProjects,
   parseCatalogQuery,
 } from "@/lib/catalog";
-import { formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Katalog patch",
@@ -42,28 +41,18 @@ export default async function PatchCatalogPage({
 
   return (
     <>
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <PageHeader
           title="Katalog"
           intro="Semua proyek terjemahan yang diarsipkan. Entri bertanda “Contoh” hanya memperlihatkan tata letak, bukan rilis nyata."
           meta={
-            <div className="text-right">
-              <p className="font-display text-[3.5rem] leading-none tracking-[-0.03em]">
-                {formatNumber(all.length)}
-              </p>
-              <p className="caps mt-2 text-muted">Entri</p>
-            </div>
+            <p className="caps text-muted">{all.length} entri</p>
           }
         />
       </div>
 
       <Suspense
-        fallback={
-          <div
-            aria-hidden
-            className="h-[176px] border-y-2 border-ink bg-paper"
-          />
-        }
+        fallback={<div aria-hidden className="h-[128px] border-y border-line" />}
       >
         <FilterBar
           platforms={platforms.map((platform) => ({
@@ -76,10 +65,10 @@ export default async function PatchCatalogPage({
         />
       </Suspense>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
+      <section className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
         {results.length > 0 ? (
-          <div className="border-t-2 border-ink">
-            <div className="hidden grid-cols-[76px_minmax(0,1fr)_150px_150px_96px_92px] gap-x-5 border-b border-line px-2 pb-2 lg:grid">
+          <div>
+            <div className="hidden grid-cols-[68px_minmax(0,1fr)_130px_150px_104px_86px] gap-x-6 border-b border-line pb-2 lg:grid">
               <span className="caps text-muted">No.</span>
               <span className="caps text-muted">Judul</span>
               <span className="caps text-muted">Platform</span>
@@ -92,16 +81,8 @@ export default async function PatchCatalogPage({
             ))}
           </div>
         ) : (
-          <div className="border-t-2 border-ink pt-8">
-            <p
-              aria-hidden
-              className="font-display text-[7rem] leading-none tracking-[-0.04em] text-line"
-            >
-              0
-            </p>
-            <h2 className="mt-2 font-display text-2xl tracking-[-0.02em]">
-              Tidak ada yang cocok
-            </h2>
+          <div className="border-t border-line pt-8">
+            <h2 className="text-lg font-semibold">Tidak ada yang cocok</h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
               {query.q
                 ? `Tidak ada hasil untuk “${query.q}” dengan filter yang aktif.`
@@ -110,7 +91,7 @@ export default async function PatchCatalogPage({
             </p>
             <Link
               href="/patch"
-              className="mt-6 inline-flex h-11 items-center gap-2 bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:translate-y-px"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-ink"
             >
               Tampilkan semua patch
               <ArrowRight size={14} weight="bold" aria-hidden />
