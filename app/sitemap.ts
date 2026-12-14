@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
-import { seedProjects } from "@/content/projects";
-import { teams } from "@/content/teams";
+import { loadProjects, loadTeams } from "@/lib/data";
 import { site } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url.replace(/\/$/, "");
+
+  const [projects, teams] = await Promise.all([
+    loadProjects(),
+    loadTeams(),
+  ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
@@ -15,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/kirim`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const projectRoutes: MetadataRoute.Sitemap = seedProjects.map((project) => ({
+  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${base}/patch/${project.slug}`,
     lastModified: project.updatedAt,
     changeFrequency: "weekly",

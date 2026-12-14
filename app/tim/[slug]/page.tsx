@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowSquareOut } from "@phosphor-icons/react/dist/ssr";
 import { PageHeader } from "@/components/page-header";
 import { ProjectRow } from "@/components/project-row";
-import { teams } from "@/content/teams";
-import { loadProjects } from "@/lib/data";
+import { teams as seedTeams } from "@/content/teams";
+import { loadProjects, loadTeams } from "@/lib/data";
 import { projectsForTeam } from "@/lib/catalog";
 
 export const revalidate = 300;
 
 export function generateStaticParams() {
-  return teams.map((team) => ({ slug: team.slug }));
+  return seedTeams.map((team) => ({ slug: team.slug }));
 }
 
 export async function generateMetadata({
@@ -20,6 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const teams = await loadTeams();
   const team = teams.find((item) => item.slug === slug);
   if (!team) return { title: "Tim tidak ditemukan" };
 
@@ -36,10 +37,13 @@ export default async function TeamPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const [teams, projects] = await Promise.all([
+    loadTeams(),
+    loadProjects(),
+  ]);
   const team = teams.find((item) => item.slug === slug);
   if (!team) notFound();
 
-  const projects = await loadProjects();
   const list = projectsForTeam(projects, team.slug);
 
   return (

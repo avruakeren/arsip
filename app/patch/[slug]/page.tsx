@@ -11,7 +11,7 @@ import { ScreenshotGrid } from "@/components/screenshot-grid";
 import { FormatBadge, SampleBadge, StatusBadge } from "@/components/badges";
 import { SectionTitle } from "@/components/page-header";
 import { seedProjects } from "@/content/projects";
-import { loadProject } from "@/lib/data";
+import { loadProject, loadTeams } from "@/lib/data";
 import { getPatchMap } from "@/lib/patch-map";
 import { getPlatform, getTeam, latestRelease } from "@/lib/catalog";
 import {
@@ -58,12 +58,15 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await loadProject(slug);
+  const [project, teams] = await Promise.all([
+    loadProject(slug),
+    loadTeams(),
+  ]);
 
   if (!project) notFound();
 
   const platform = getPlatform(project.platform);
-  const team = getTeam(project.teamSlug);
+  const team = getTeam(project.teamSlug, teams);
   const release = latestRelease(project);
   const map = getPatchMap(project.slug);
 

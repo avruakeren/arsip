@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { PageHeader } from "@/components/page-header";
-import { teams } from "@/content/teams";
-import { loadProjects } from "@/lib/data";
+import { loadProjects, loadTeams } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -16,7 +15,10 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function TeamsPage() {
-  const projects = await loadProjects();
+  const [projects, teams] = await Promise.all([
+    loadProjects(),
+    loadTeams(),
+  ]);
   const rows = teams.map((team) => ({
     team,
     count: projects.filter((project) => project.teamSlug === team.slug).length,

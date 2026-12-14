@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { FeaturedPanel } from "@/components/featured-panel";
 import { ProjectRow } from "@/components/project-row";
-import { teams } from "@/content/teams";
-import { loadProjects } from "@/lib/data";
+import { loadProjects, loadTeams } from "@/lib/data";
 import { getPlatform, sortByUpdated } from "@/lib/catalog";
 import { legalNote } from "@/lib/site";
 
@@ -15,7 +14,10 @@ const installSteps = [
 ];
 
 export default async function HomePage() {
-  const projects = await loadProjects();
+  const [projects, teams] = await Promise.all([
+    loadProjects(),
+    loadTeams(),
+  ]);
   const ordered = sortByUpdated(projects);
   const featured = ordered.find((project) => project.featured) ?? ordered[0];
   const featuredPlatform = featured ? getPlatform(featured.platform) : undefined;

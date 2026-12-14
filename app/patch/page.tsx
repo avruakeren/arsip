@@ -5,7 +5,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { ProjectRow } from "@/components/project-row";
-import { loadProjects } from "@/lib/data";
+import { loadProjects, loadTeams } from "@/lib/data";
 import {
   countByPlatform,
   filterProjects,
@@ -30,8 +30,8 @@ export default async function PatchCatalogPage({
 }) {
   const params = await searchParams;
   const query = parseCatalogQuery(params);
-  const all = await loadProjects();
-  const results = filterProjects(all, query);
+  const [all, teams] = await Promise.all([loadProjects(), loadTeams()]);
+  const results = filterProjects(all, query, teams);
   const platforms = countByPlatform(all).filter(
     (platform) => platform.count > 0,
   );

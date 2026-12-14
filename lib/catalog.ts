@@ -1,6 +1,6 @@
 import { platforms } from "@/content/platforms";
-import { teams } from "@/content/teams";
-import type { PatchFormat, Project, ProjectStatus } from "./types";
+import { teams as seedTeams } from "@/content/teams";
+import type { PatchFormat, Project, ProjectStatus, Team } from "./types";
 
 export type SortKey = "updated" | "released" | "progress" | "title";
 
@@ -16,7 +16,7 @@ export function getPlatform(slug: string) {
   return platforms.find((platform) => platform.slug === slug);
 }
 
-export function getTeam(slug: string) {
+export function getTeam(slug: string, teams: Team[] = seedTeams) {
   return teams.find((team) => team.slug === slug);
 }
 
@@ -56,14 +56,18 @@ export function parseCatalogQuery(
   };
 }
 
-function matchesTerm(project: Project, term: string): boolean {
+function matchesTerm(
+  project: Project,
+  term: string,
+  teams: Team[],
+): boolean {
   const haystack = [
     project.titleEn,
     project.titleJp ?? "",
     project.slug,
     project.developer,
     project.publisher,
-    getTeam(project.teamSlug)?.name ?? "",
+    getTeam(project.teamSlug, teams)?.name ?? "",
     project.genres.join(" "),
   ]
     .join(" ")
@@ -79,6 +83,7 @@ function matchesTerm(project: Project, term: string): boolean {
 export function filterProjects(
   list: Project[],
   query: CatalogQuery,
+  teams: Team[] = seedTeams,
 ): Project[] {
   const result = list.filter((project) => {
     if (query.platform && project.platform !== query.platform) return false;
@@ -91,7 +96,7 @@ export function filterProjects(
     ) {
       return false;
     }
-    if (query.q && !matchesTerm(project, query.q)) return false;
+    if (query.q && !matchesTerm(project, query.q, teams)) return false;
     return true;
   });
 
