@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arsip Patch ID
 
-## Getting Started
+Katalog patch terjemahan bahasa Indonesia lintas platform. Setiap entri mencatat
+format patch, region ROM, SHA-1 sumber, status pengerjaan, dan tautan unduh
+eksternal. Situs tidak menyimpan ROM atau berkas patch.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Server Components, ISR)
+- React 19 + TypeScript
+- Tailwind CSS 4
+- Supabase (opsional) — katalog tetap jalan tanpa backend
+
+## Menjalankan
 
 ```bash
+npm install
+cp .env.example .env.local   # opsional, lihat catatan di bawah
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Sumber data
 
-## Learn More
+- Default: `content/projects.ts` (+ `platforms.ts`, `teams.ts`).
+- Dengan env Supabase: view `public.projects_full`.
+- Kalau query Supabase gagal, situs kembali ke seed lokal.
 
-To learn more about Next.js, take a look at the following resources:
+Langkah lengkap ada di [CONTENT.md](./CONTENT.md), termasuk cara menambah proyek,
+rilis, tautan, dan menyambungkan Supabase.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Halaman
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Route | Isi |
+| --- | --- |
+| `/` | Ringkasan arsip, pencarian, proyek terbaru, proyek berjalan |
+| `/patch` | Katalog dengan pencarian dan filter platform/status/format |
+| `/patch/[slug]` | Detail proyek, rilis, checksum, panduan, riwayat |
+| `/tim` | Daftar tim dan penerjemah |
+| `/tim/[slug]` | Profil tim dan proyeknya |
+| `/panduan` | Verifikasi ROM, format patch, etika, masalah umum |
+| `/tentang` | Kebijakan arsip dan batasan fase 1 |
+| `/kirim` | Rencana formulir pengiriman (belum dibuka) |
 
-## Deploy on Vercel
+## Struktur
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/            rute dan metadata
+components/     header, kartu, filter, badge, hash copy
+content/        seed katalog
+lib/            tipe, query, data adapter, panduan, format
+supabase/       schema.sql + seed.sql
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Prinsip
+
+1. Patch, bukan ROM.
+2. Setiap rilis mencantumkan region dan hash ROM dasar bila tersedia.
+3. Progres dilaporkan apa adanya.
+4. Entri contoh selalu diberi badge "Contoh" dan tanpa tautan unduh.
+
+## Deploy
+
+Vercel: import repo, isi `NEXT_PUBLIC_SITE_URL`, deploy. Variabel Supabase
+opsional. Detail di [CONTENT.md](./CONTENT.md).

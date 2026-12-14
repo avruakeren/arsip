@@ -1,0 +1,109 @@
+export type PatchFormat = "ips" | "bps" | "xdelta" | "ppf" | "other";
+
+export const patchFormatLabels: Record<PatchFormat, string> = {
+  ips: "IPS",
+  bps: "BPS",
+  xdelta: "xdelta",
+  ppf: "PPF",
+  other: "Lainnya",
+};
+
+export type ProjectStatus = "released" | "in_progress" | "hiatus" | "cancelled";
+
+export const statusLabels: Record<ProjectStatus, string> = {
+  released: "Rilis penuh",
+  in_progress: "Dalam pengerjaan",
+  hiatus: "Hiatus",
+  cancelled: "Dihentikan",
+};
+
+export const statusShortLabels: Record<ProjectStatus, string> = {
+  released: "Rilis",
+  in_progress: "WIP",
+  hiatus: "Hiatus",
+  cancelled: "Stop",
+};
+
+export type Tone = "moss" | "ink" | "rust" | "slate" | "olive" | "plum";
+
+export type PlatformFamily = "Nintendo" | "Sony" | "PC" | "Lainnya";
+
+export interface Platform {
+  slug: string;
+  name: string;
+  short: string;
+  family: PlatformFamily;
+  defaultFormat: PatchFormat;
+}
+
+export interface TeamLink {
+  label: string;
+  url: string;
+}
+
+export interface Team {
+  slug: string;
+  name: string;
+  description: string;
+  members?: string[];
+  links: TeamLink[];
+}
+
+export interface ReleaseLink {
+  label: string;
+  /** null berarti tautan belum dipublikasikan. */
+  url: string | null;
+  host: string;
+  verified: boolean;
+}
+
+export interface Release {
+  version: string;
+  releasedAt: string;
+  format: PatchFormat;
+  filesizeBytes: number | null;
+  baseRomRegion: string;
+  baseRomSha1: string | null;
+  summary?: string;
+  notes: string[];
+  requirements: string[];
+  links: ReleaseLink[];
+}
+
+export interface ProjectUpdate {
+  date: string;
+  title: string;
+  body: string;
+}
+
+export interface DialogueProgress {
+  done: number;
+  total: number;
+  unit: string;
+}
+
+export interface Project {
+  slug: string;
+  catalogNo: string;
+  titleEn: string;
+  titleJp?: string;
+  platform: string;
+  teamSlug: string;
+  developer: string;
+  publisher: string;
+  year: number;
+  genres: string[];
+  status: ProjectStatus;
+  progressPct: number;
+  progressNote?: string;
+  dialogue?: DialogueProgress;
+  summary: string;
+  description: string[];
+  tone: Tone;
+  featured?: boolean;
+  /** Entri contoh untuk memperlihatkan tata letak, bukan rilis nyata. */
+  isSample?: boolean;
+  updatedAt: string;
+  releases: Release[];
+  updates: ProjectUpdate[];
+}
