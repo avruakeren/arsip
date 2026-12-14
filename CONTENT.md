@@ -5,7 +5,9 @@ Situs ini punya dua sumber data. Tanpa konfigurasi apa pun, katalog dibaca dari
 
 ## 1. Menambah proyek tanpa Supabase
 
-Edit `content/projects.ts`, tambahkan satu objek `Project`:
+Edit `content/projects.ts`, tambahkan satu objek `Project`. Salinan lengkap
+dengan komentar ada di `content/_template.ts` — tinggal disalin, tidak diimpor
+aplikasi.
 
 | Field | Isi |
 | --- | --- |
@@ -20,7 +22,8 @@ Edit `content/projects.ts`, tambahkan satu objek `Project`:
 | `dialogue` | Opsional: `{ done, total, unit }` untuk hitungan baris/bab. |
 | `summary` | Satu kalimat untuk kartu katalog. |
 | `description` | Array paragraf untuk halaman proyek. |
-| `tone` | Warna pelat sampul: `moss`, `ink`, `rust`, `slate`, `olive`, `plum`. |
+| `screenshots` | Opsional: `{ src, width, height, alt, caption? }`. File di `public/tangkapan/`. |
+| `coverage` | Opsional: `{ label, pct, note? }` per kategori terjemahan. |
 | `isSample` | `true` hanya untuk entri contoh. Badge "Contoh" akan muncul. |
 | `updatedAt` | Tanggal ISO `YYYY-MM-DD`, dipakai untuk urutan dan sitemap. |
 | `releases` | Array rilis. Lihat di bawah. |
@@ -28,7 +31,10 @@ Edit `content/projects.ts`, tambahkan satu objek `Project`:
 
 Satu rilis berisi `version`, `releasedAt`, `format` (`ips`, `bps`, `xdelta`,
 `ppf`, `other`), `filesizeBytes`, `baseRomRegion`, `baseRomSha1`, `notes`,
-`requirements`, dan `links`.
+`requirements`, dan `links`. Opsional: `install` berisi `{ tool?, steps, notes? }`
+untuk petunjuk pemasangan khusus rilis itu. Langkah pertama yang `verified`
+pada rilis terbaru otomatis jadi tombol unduh utama; sisanya tampil sebagai
+baris tautan.
 
 Link unduh wajib memakai `https` dan mengarah ke penyimpanan pembuat patch:
 
@@ -81,6 +87,7 @@ key di env `NEXT_PUBLIC_*`.
 2. Perbarui `progress_pct`, `dialogue_done`, dan `updated_at` proyek.
 3. Tambah link di `release_links` dengan `verified = true` setelah diperiksa.
 4. Tambah catatan di `project_updates` supaya riwayat proyek terlihat.
+5. Perbarui `coverage` dan `install` kalau rincian atau langkahnya berubah.
 
 `updated_at` juga otomatis diisi tanggal hari ini oleh trigger setiap kali baris
 proyek diubah.
@@ -93,6 +100,11 @@ proyek diubah.
   bisa memastikan dump yang benar.
 - Progres harus bisa dijelaskan. Jangan membulatkan 1,2% menjadi 2%.
 - Entri contoh wajib `isSample: true`, dan tidak boleh diberi tautan unduh.
+- Screenshot harus tangkapan asli karyamu sendiri, disimpan di
+  `public/tangkapan/` sebagai webp, dengan `alt` yang menjelaskan isi. Jangan
+  memakai mockup atau gambar hasil generate.
+- `coverage` diisi per kategori dan angkanya harus bisa dijelaskan. Kalau satu
+  kategori belum disentuh, tulis `pct: 0` dengan catatan "Belum dimulai".
 - Kalau memakai terjemahan orang lain, cantumkan izin dan kredit di deskripsi.
 
 ## 5. Deploy

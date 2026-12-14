@@ -58,6 +58,8 @@ create table if not exists public.projects (
   dialogue_unit text default 'baris',
   summary text not null,
   description text[] not null default '{}',
+  screenshots jsonb not null default '[]'::jsonb,
+  coverage jsonb not null default '[]'::jsonb,
   tone text not null default 'moss',
   featured boolean not null default false,
   is_sample boolean not null default false,
@@ -77,6 +79,7 @@ create table if not exists public.releases (
   summary text,
   notes text[] not null default '{}',
   requirements text[] not null default '{}',
+  install jsonb,
   created_at timestamptz not null default now(),
   unique (project_id, version)
 );
@@ -98,6 +101,13 @@ create table if not exists public.project_updates (
   title text not null,
   body text not null default ''
 );
+
+-- Kolom baru untuk template halaman rilis. Aman diulang di database lama.
+alter table public.projects
+  add column if not exists screenshots jsonb not null default '[]'::jsonb,
+  add column if not exists coverage jsonb not null default '[]'::jsonb;
+alter table public.releases
+  add column if not exists install jsonb;
 
 create index if not exists projects_platform_idx on public.projects (platform_id);
 create index if not exists projects_status_idx on public.projects (status);
@@ -191,6 +201,8 @@ select
     end,
     'summary', p.summary,
     'description', to_jsonb(p.description),
+    'screenshots', p.screenshots,
+    'coverage', p.coverage,
     'tone', p.tone,
     'featured', p.featured,
     'isSample', p.is_sample,
@@ -207,6 +219,7 @@ select
           'summary', r.summary,
           'notes', to_jsonb(r.notes),
           'requirements', to_jsonb(r.requirements),
+          'install', r.install,
           'links', coalesce((
             select jsonb_agg(
               jsonb_build_object(

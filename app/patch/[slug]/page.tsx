@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Info } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight, DownloadSimple, Info } from "@phosphor-icons/react/dist/ssr";
+import { CoverageList } from "@/components/coverage-list";
 import { HashCopy } from "@/components/hash-copy";
 import { PatchMapFigure } from "@/components/patch-map";
 import { ProgressBar } from "@/components/progress-bar";
 import { ReleaseLinkRow } from "@/components/release-link-row";
+import { ScreenshotGrid } from "@/components/screenshot-grid";
 import { FormatBadge, SampleBadge, StatusBadge } from "@/components/badges";
 import { SectionTitle } from "@/components/page-header";
 import { seedProjects } from "@/content/projects";
@@ -74,6 +76,7 @@ export default async function ProjectPage({
     version: release?.version,
     dateModified: project.updatedAt,
     url: `${site.url}/patch/${project.slug}`,
+    image: project.screenshots?.map((shot) => `${site.url}${shot.src}`),
     creator: team ? { "@type": "Organization", name: team.name } : undefined,
     isBasedOn: { "@type": "VideoGame", name: project.titleEn },
   };
@@ -247,6 +250,27 @@ export default async function ProjectPage({
         </section>
 
         <div className="space-y-16 py-14">
+          {project.screenshots?.length ? (
+            <section aria-labelledby="tangkapan">
+              <SectionTitle
+                id="tangkapan"
+                meta={`${project.screenshots.length} gambar`}
+              >
+                Tangkapan layar
+              </SectionTitle>
+              <ScreenshotGrid shots={project.screenshots} />
+            </section>
+          ) : null}
+
+          {project.coverage?.length ? (
+            <section aria-labelledby="cakupan">
+              <SectionTitle id="cakupan" meta="Per kategori">
+                Cakupan terjemahan
+              </SectionTitle>
+              <CoverageList items={project.coverage} />
+            </section>
+          ) : null}
+
           <section aria-labelledby="rilis">
             <SectionTitle id="rilis" meta={`${project.releases.length} versi`}>
               Rilis &amp; tautan
@@ -259,76 +283,192 @@ export default async function ProjectPage({
             ) : null}
 
             <div className="mt-8 space-y-12">
-              {project.releases.map((item) => (
-                <article
-                  key={`${item.version}-${item.releasedAt}`}
-                  className="border-t border-line pt-6"
-                >
-                  <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-baseline justify-between gap-3">
-                        <h3 className="text-2xl font-semibold leading-none tracking-[-0.02em]">
-                          {item.version}
-                        </h3>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-                          {formatDate(item.releasedAt)}
+              {project.releases.map((item, index) => {
+                const primary =
+                  index === 0
+                    ? item.links.find((link) => link.url && link.verified)
+                    : undefined;
+                const primaryUrl = primary?.url ?? null;
+                const restLinks = primary
+                  ? item.links.filter((link) => link !== primary)
+                  : item.links;
+
+                return (
+                  <article
+                    key={`${item.version}-${item.releasedAt}`}
+                    className="border-t border-line pt-6"
+                  >
+                    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                          <h3 className="text-2xl font-semibold leading-none tracking-[-0.02em]">
+                            {item.version}
+                          </h3>
+                          <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                            {formatDate(item.releasedAt)}
+                          </p>
+                        </div>
+
+                        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                          <span>{patchFormatLabels[item.format]}</span>
+                          <span>{item.baseRomRegion}</span>
+                          <span>{formatBytes(item.filesizeBytes)}</span>
                         </p>
+
+                        {item.summary ? (
+                          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+                            {item.summary}
+                          </p>
+                        ) : null}
+
+                        {item.notes.length > 0 ? (
+                          <details className="group mt-5 max-w-xl border-t border-line">
+                            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 marker:content-none">
+                              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                                Catatan rilis ({item.notes.length})
+                              </span>
+                              <span
+                                aria-hidden
+                                className="font-mono text-base leading-none text-accent transition-transform group-open:rotate-45"
+                              >
+                                +
+                              </span>
+                            </summary>
+                            <ul className="space-y-2 pb-2">
+                              {item.notes.map((note) => (
+                                <li
+                                  key={note.slice(0, 40)}
+                                  className="flex gap-2.5 text-sm leading-relaxed text-muted"
+                                >
+                                  <span aria-hidden className="text-accent">·</span>
+                                  <span className="min-w-0 break-words">{note}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        ) : null}
                       </div>
 
-                      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-                        <span>{patchFormatLabels[item.format]}</span>
-                        <span>{item.baseRomRegion}</span>
-                        <span>{formatBytes(item.filesizeBytes)}</span>
-                      </p>
+                      <div className="border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                        {primaryUrl ? (
+                          <a
+                            href={primaryUrl}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className="flex h-11 items-center justify-between gap-3 rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-deep active:translate-y-px"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <DownloadSimple
+                                size={15}
+                                weight="bold"
+                                aria-hidden
+                              />
+                              Unduh {item.version}
+                            </span>
+                            <span className="font-mono text-[10px] uppercase tracking-[0.06em] opacity-70">
+                              {patchFormatLabels[item.format]} ·{" "}
+                              {formatBytes(item.filesizeBytes)}
+                            </span>
+                          </a>
+                        ) : null}
 
-                      {item.summary ? (
-                        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-                          {item.summary}
+                        {item.baseRomSha1 ? (
+                          <HashCopy
+                            value={item.baseRomSha1}
+                            label="SHA-1 ROM dasar"
+                            className={primaryUrl ? "mt-5" : ""}
+                          />
+                        ) : null}
+
+                        <div
+                          className={
+                            primaryUrl || item.baseRomSha1
+                              ? "mt-5 space-y-2"
+                              : "space-y-2"
+                          }
+                        >
+                          {restLinks.map((link) => (
+                            <ReleaseLinkRow key={link.label} link={link} />
+                          ))}
+                        </div>
+
+                        {item.requirements.length > 0 ? (
+                          <div className="mt-5 border-t border-line pt-4">
+                            <p className="caps text-muted">Perlu disiapkan</p>
+                            <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-muted">
+                              {item.requirements.map((req) => (
+                                <li key={req} className="flex gap-2.5">
+                                  <span
+                                    aria-hidden
+                                    className="mt-1.5 size-1 shrink-0 bg-accent"
+                                  />
+                                  <span>{req}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {item.install ? (
+                      <div className="mt-8 border-t border-line pt-6">
+                        <p className="caps text-muted">
+                          Petunjuk pemasangan
                         </p>
-                      ) : null}
-
-                      {item.notes.length > 0 ? (
-                        <details className="group mt-5 max-w-xl border-t border-line">
-                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 marker:content-none">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-                              Catatan rilis ({item.notes.length})
+                        {item.install.tool ? (
+                          <p className="mt-3 text-sm text-ink-2">
+                            Tool:{" "}
+                            <span className="text-ink">
+                              {item.install.tool}
                             </span>
-                            <span
-                              aria-hidden
-                              className="font-mono text-base leading-none text-accent transition-transform group-open:rotate-45"
-                            >
-                              +
-                            </span>
-                          </summary>
-                          <ul className="space-y-2 pb-2">
-                            {item.notes.map((note) => (
+                          </p>
+                        ) : null}
+                        {item.install.steps.length > 0 ? (
+                          <ol className="mt-4 max-w-2xl space-y-3">
+                            {item.install.steps.map((step, stepIndex) => (
                               <li
-                                key={note.slice(0, 40)}
-                                className="flex gap-2.5 text-sm leading-relaxed text-muted"
+                                key={step}
+                                className="flex gap-3 text-sm leading-relaxed text-ink-2"
                               >
-                                <span aria-hidden className="text-accent">·</span>
-                                <span className="min-w-0 break-words">{note}</span>
+                                <span className="mt-0.5 shrink-0 font-mono text-[10px] text-accent">
+                                  {String(stepIndex + 1).padStart(2, "0")}
+                                </span>
+                                <span>{step}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        ) : null}
+                        {item.install.notes?.length ? (
+                          <ul className="mt-4 max-w-2xl space-y-2">
+                            {item.install.notes.map((note) => (
+                              <li
+                                key={note}
+                                className="flex gap-2.5 text-xs leading-relaxed text-muted"
+                              >
+                                <span aria-hidden className="text-accent">
+                                  ·
+                                </span>
+                                <span>{note}</span>
                               </li>
                             ))}
                           </ul>
-                        </details>
-                      ) : null}
-                    </div>
-
-                    <div className="border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                      {item.baseRomSha1 ? (
-                        <HashCopy value={item.baseRomSha1} label="SHA-1 ROM dasar" />
-                      ) : null}
-
-                      <div className="mt-5 space-y-2">
-                        {item.links.map((link) => (
-                          <ReleaseLinkRow key={link.label} link={link} />
-                        ))}
+                        ) : null}
+                        <p className="mt-5 flex max-w-xl items-start gap-2 text-xs leading-relaxed text-muted">
+                          <Info
+                            size={13}
+                            weight="bold"
+                            aria-hidden
+                            className="mt-0.5 shrink-0 text-accent"
+                          />
+                          Cocokkan region dan SHA-1 ROM sebelum menambal.
+                          Patch hanya untuk dump ROM milik sendiri.
+                        </p>
                       </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                    ) : null}
+                  </article>
+                );
+              })}
             </div>
           </section>
 

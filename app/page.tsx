@@ -34,14 +34,15 @@ export default async function HomePage() {
           </p>
 
           <h1 className="text-balance-tight mt-6 max-w-3xl text-[clamp(2.3rem,5.2vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-            Patch Indonesia,
+            Berkasnya bisa hilang.
             <br />
-            biar <span className="text-accent">tidak hilang</span>.
+            <span className="text-accent">Catatannya</span> tidak.
           </h1>
 
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
-            Katalog lintas platform untuk terjemahan buatan komunitas. Format
-            patch, region ROM, dan SHA-1 dicatat; ROM-nya tidak.
+            Katalog patch terjemahan Indonesia dari GBA sampai PC. Format,
+            region ROM, dan SHA-1 tercatat supaya tiap rilis tetap bisa dicek
+            walau tautan aslinya sudah mati.
           </p>
 
           <form

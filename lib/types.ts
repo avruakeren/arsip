@@ -24,8 +24,6 @@ export const statusShortLabels: Record<ProjectStatus, string> = {
   cancelled: "Stop",
 };
 
-export type Tone = "moss" | "ink" | "rust" | "slate" | "olive" | "plum";
-
 export type PlatformFamily = "Nintendo" | "Sony" | "PC" | "Lainnya";
 
 export interface Platform {
@@ -57,6 +55,29 @@ export interface ReleaseLink {
   verified: boolean;
 }
 
+export interface InstallGuide {
+  /** Aplikator yang dipakai, mis. "Flips atau Lunar IPS". */
+  tool?: string;
+  steps: string[];
+  notes?: string[];
+}
+
+export interface ProjectScreenshot {
+  /** Path lokal di public/, mis. "/tangkapan/slug-01.webp". */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+}
+
+export interface CoverageItem {
+  label: string;
+  /** 0–100, sama seperti progressPct: jangan dibulatkan naik. */
+  pct: number;
+  note?: string;
+}
+
 export interface Release {
   version: string;
   releasedAt: string;
@@ -67,6 +88,7 @@ export interface Release {
   summary?: string;
   notes: string[];
   requirements: string[];
+  install?: InstallGuide;
   links: ReleaseLink[];
 }
 
@@ -99,7 +121,8 @@ export interface Project {
   dialogue?: DialogueProgress;
   summary: string;
   description: string[];
-  tone: Tone;
+  screenshots?: ProjectScreenshot[];
+  coverage?: CoverageItem[];
   featured?: boolean;
   /** Entri contoh untuk memperlihatkan tata letak, bukan rilis nyata. */
   isSample?: boolean;

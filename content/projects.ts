@@ -21,6 +21,18 @@ export const projects: Project[] = [
     progressNote:
       "Baru dialog. Menu, nama item, dan teks sistem belum diterjemahkan.",
     dialogue: { done: 371, total: 29796, unit: "baris" },
+    coverage: [
+      {
+        label: "Dialog cerita",
+        pct: 1.2,
+        note: "371 dari 29.796 baris, tersebar di 26 blok.",
+      },
+      {
+        label: "Menu, item, dan grafis",
+        pct: 0,
+        note: "Belum dimulai.",
+      },
+    ],
     summary:
       "Terjemahan dialog Summon Night: Swordcraft Story (GBA) ke bahasa Indonesia. Rilis bertahap, patch IPS, tanpa ROM.",
     description: [
@@ -28,7 +40,6 @@ export const projects: Project[] = [
       "Patch masih tahap awal: 371 dari 29.796 baris dialog sudah diterjemahkan, tersebar di 26 blok. Teks di luar dialog belum disentuh, jadi menu dan nama item masih bahasa Inggris.",
       "ROM sumber tidak ikut dibagikan. Patch IPS hanya bisa dipakai pada dump ROM USA yang sah, dengan SHA-1 yang tercantum di bawah. Setiap rilis melewati pemeriksaan ukuran blok, batas 36 karakter per baris, dan pembacaan ulang hasil rebuild.",
     ],
-    tone: "moss",
     featured: true,
     updatedAt: "2026-12-14",
     releases: [
@@ -49,9 +60,21 @@ export const projects: Project[] = [
         ],
         requirements: [
           "Dump ROM Summon Night: Swordcraft Story (USA), 8.388.608 byte.",
-          "SHA-1 ROM: 3FA7E703D48E070D9C762C2404E91A566A50166E.",
           "Aplikator IPS: Flips, Lunar IPS, atau UniPatcher di Android.",
         ],
+        install: {
+          tool: "Flips, Lunar IPS, atau UniPatcher",
+          steps: [
+            "Cadangkan ROM USA 8.388.608 byte, lalu simpan salinan kerja terpisah dari berkas asli.",
+            "Cocokkan SHA-1 ROM dengan nilai yang tercantum di rilis ini.",
+            "Terapkan patch IPS ke salinan ROM. Berkas asli jangan disentuh.",
+            "Uji di emulator: buka dialog awal dan pastikan teks tidak terpotong.",
+          ],
+          notes: [
+            "Patch hanya cocok untuk ROM USA. Region lain akan menghasilkan teks rusak.",
+            "Ukuran ROM tidak berubah setelah ditambal; tiap blok ditulis di slot aslinya.",
+          ],
+        },
         links: [
           {
             label: "Tautan belum dipublikasikan",
@@ -94,7 +117,6 @@ export const projects: Project[] = [
       "Entri contoh. Halaman ini memperlihatkan bagaimana proyek berstatus rilis penuh ditampilkan, termasuk rilis terakhir dan catatan pemasangan.",
       "Bukan rilis nyata. Tidak ada tautan unduh, dan seluruh angka di sini hanya ilustrasi tata letak.",
     ],
-    tone: "olive",
     isSample: true,
     updatedAt: "2026-11-02",
     releases: [
@@ -135,7 +157,6 @@ export const projects: Project[] = [
       "Entri contoh. Status hiatus dipakai ketika proyek berhenti sementara tetapi berkas dan catatannya tetap disimpan.",
       "Bukan rilis nyata. Tidak ada tautan unduh.",
     ],
-    tone: "plum",
     isSample: true,
     updatedAt: "2026-10-19",
     releases: [
@@ -174,7 +195,6 @@ export const projects: Project[] = [
       "Entri contoh. Dipakai untuk menguji tampilan progres kecil dan format xdelta pada platform PSP.",
       "Bukan rilis nyata. Tidak ada tautan unduh.",
     ],
-    tone: "slate",
     isSample: true,
     updatedAt: "2026-12-01",
     releases: [
@@ -211,7 +231,6 @@ export const projects: Project[] = [
       "Entri contoh untuk platform PC. Patch PC umumnya berupa berkas data atau paket instalasi, bukan image ROM.",
       "Bukan rilis nyata. Tidak ada tautan unduh.",
     ],
-    tone: "ink",
     isSample: true,
     updatedAt: "2026-09-12",
     releases: [

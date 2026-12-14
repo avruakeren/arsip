@@ -124,8 +124,11 @@ export default function OpengraphImage() {
               letterSpacing: "-0.035em",
             }}
           >
-            <span>Patch Indonesia,</span>
-            <span style={{ color: "#cabaff" }}>biar tidak hilang.</span>
+            <span>Berkasnya bisa hilang.</span>
+            <span style={{ display: "flex" }}>
+              <span style={{ color: "#cabaff" }}>Catatannya</span>
+              <span>{"\u00A0tidak."}</span>
+            </span>
           </div>
 
           <div
@@ -137,8 +140,8 @@ export default function OpengraphImage() {
               maxWidth: "830px",
             }}
           >
-            Format patch, region ROM, dan SHA-1 tercatat. Hanya tautan, tanpa
-            menyimpan ROM.
+            Format, region ROM, dan SHA-1 tercatat supaya tiap rilis tetap bisa
+            dicek walau tautan aslinya mati.
           </div>
 
           {map ? (
