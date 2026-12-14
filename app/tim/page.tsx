@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { PageHeader } from "@/components/page-header";
 import { teams } from "@/content/teams";
 import { loadProjects } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
@@ -22,63 +23,73 @@ export default async function TeamsPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
-      <header className="max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tim &amp; penerjemah
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          Proyek terjemahan dikerjakan orang, bukan akun anonim. Halaman ini
-          mencatat siapa di balik tiap proyek dan di mana karya mereka bisa
-          diikuti.
-        </p>
-      </header>
+    <>
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <PageHeader
+          title="Tim & penerjemah"
+          intro="Proyek terjemahan dikerjakan orang, bukan akun anonim. Halaman ini mencatat siapa di balik tiap proyek dan di mana karya mereka bisa diikuti."
+          meta={
+            <div className="text-right">
+              <p className="font-display text-[3.5rem] leading-none tracking-[-0.03em]">
+                {String(rows.length).padStart(2, "0")}
+              </p>
+              <p className="caps mt-2 text-muted">Tim</p>
+            </div>
+          }
+        />
+      </div>
 
-      <ul className="mt-8 divide-y divide-line border-y border-line">
-        {rows.map(({ team, count }) => (
-          <li key={team.slug} className="py-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-2xl">
-                <h2 className="text-lg font-semibold tracking-tight">
-                  <Link
-                    href={`/tim/${team.slug}`}
-                    className="decoration-1 underline-offset-4 hover:underline"
-                  >
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <ul className="mt-2 border-t-2 border-ink">
+          {rows.map(({ team, count }, index) => (
+            <li key={team.slug}>
+              <Link
+                href={`/tim/${team.slug}`}
+                className="group grid grid-cols-[44px_minmax(0,1fr)] items-start gap-4 border-b border-line py-5 transition-colors hover:bg-ink hover:text-paper md:grid-cols-[64px_minmax(0,1fr)_120px_44px] md:items-center md:gap-6"
+              >
+                <span className="font-mono text-[11px] text-muted group-hover:text-paper/50">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold tracking-[-0.01em] decoration-1 underline-offset-4 group-hover:underline">
                     {team.name}
-                  </Link>
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                  {team.description}
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted group-hover:text-paper/55">
+                    {team.description}
+                  </p>
+                </div>
+
+                <p className="col-start-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted group-hover:text-paper/55 md:col-start-auto md:text-right">
                   {formatNumber(count)} proyek
                 </p>
-                <Link
-                  href={`/tim/${team.slug}`}
-                  aria-label={`Buka profil ${team.name}`}
-                  className="inline-flex size-8 items-center justify-center border border-line text-muted hover:border-ink/40 hover:text-ink"
-                >
-                  <ArrowRight size={14} weight="bold" aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
 
-      <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
-        Belum ada formulir pendaftaran tim. Kalau proyekmu belum tercatat,
-        lihat halaman{" "}
-        <Link
-          href="/kirim"
-          className="font-medium text-ink decoration-1 underline-offset-4 hover:underline"
-        >
-          kirim patch
-        </Link>
-        .
-      </p>
-    </div>
+                <span className="col-start-2 inline-flex items-center gap-1.5 text-sm font-semibold md:col-start-auto md:justify-end">
+                  Buka
+                  <ArrowRight
+                    size={15}
+                    weight="bold"
+                    aria-hidden
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
+          Belum ada formulir pendaftaran tim. Kalau proyekmu belum tercatat,
+          lihat halaman{" "}
+          <Link
+            href="/kirim"
+            className="font-semibold text-ink decoration-1 underline-offset-4 hover:text-accent-deep hover:underline"
+          >
+            kirim patch
+          </Link>
+          .
+        </p>
+      </div>
+    </>
   );
 }

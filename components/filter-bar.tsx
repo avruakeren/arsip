@@ -28,6 +28,9 @@ const sortOptions = [
   { value: "title", label: "Judul A–Z" },
 ];
 
+const selectClass =
+  "h-9 border-2 border-ink bg-paper px-2 text-[13px] font-medium text-ink-2 transition-colors hover:border-accent focus-visible:border-accent";
+
 export function FilterBar({
   platforms,
   shown,
@@ -70,77 +73,94 @@ export function FilterBar({
   }
 
   return (
-    <div className="border-y border-line bg-paper-deep/35">
-      <div className="mx-auto max-w-6xl px-5 py-5">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <form
-              role="search"
-              className="flex w-full max-w-md items-center border border-line bg-paper focus-within:border-ink/50"
-              onSubmit={(event) => {
-                event.preventDefault();
-                apply({ q: term.trim() });
-              }}
-            >
-              <label htmlFor="catalog-q" className="sr-only">
-                Cari judul, tim, atau pengembang
-              </label>
-              <MagnifyingGlass
-                size={16}
-                weight="bold"
-                aria-hidden
-                className="ml-3 shrink-0 text-muted"
-              />
-              <input
-                id="catalog-q"
-                name="q"
-                type="search"
-                value={term}
-                onChange={(event) => setTerm(event.target.value)}
-                placeholder="Cari judul, tim, atau pengembang"
-                className="h-10 w-full bg-transparent px-3 text-sm outline-none placeholder:text-muted/80"
-              />
-              {term ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTerm("");
-                    apply({ q: "" });
-                  }}
-                  aria-label="Hapus kata kunci"
-                  className="mr-1 inline-flex size-8 items-center justify-center text-muted hover:text-ink"
-                >
-                  <X size={14} weight="bold" aria-hidden />
-                </button>
-              ) : null}
+    <div className="border-y-2 border-ink bg-paper">
+      <div className="mx-auto max-w-[1240px] px-4 py-5 sm:px-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <form
+            role="search"
+            className="flex w-full max-w-xl border-2 border-ink bg-paper transition-colors focus-within:border-accent"
+            onSubmit={(event) => {
+              event.preventDefault();
+              apply({ q: term.trim() });
+            }}
+          >
+            <label htmlFor="catalog-q" className="sr-only">
+              Cari judul, tim, atau pengembang
+            </label>
+            <MagnifyingGlass
+              size={17}
+              weight="bold"
+              aria-hidden
+              className="ml-3.5 shrink-0 self-center text-muted"
+            />
+            <input
+              id="catalog-q"
+              name="q"
+              type="search"
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              placeholder="Cari judul, tim, atau pengembang"
+              className="h-11 w-full bg-transparent px-3 text-sm outline-none placeholder:text-muted/80"
+            />
+            {term ? (
               <button
-                type="submit"
-                className="h-10 shrink-0 bg-ink px-4 text-sm font-medium text-paper hover:bg-ink-soft"
+                type="button"
+                onClick={() => {
+                  setTerm("");
+                  apply({ q: "" });
+                }}
+                aria-label="Hapus kata kunci"
+                className="mr-1 inline-flex size-8 items-center justify-center self-center text-muted hover:text-ink"
               >
-                Cari
+                <X size={14} weight="bold" aria-hidden />
               </button>
-            </form>
+            ) : null}
+            <button
+              type="submit"
+              className="h-11 shrink-0 bg-ink px-4 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:translate-y-px"
+            >
+              Cari
+            </button>
+          </form>
 
+          <div className="flex items-center gap-4">
             <p
               aria-live="polite"
-              className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-muted"
+              className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted"
             >
-              {pending ? "Memuat…" : `${shown} dari ${total} patch`}
+              {pending ? "Memuat…" : `${shown} / ${total} patch`}
             </p>
+            {hasFilter ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTerm("");
+                  startTransition(() =>
+                    router.replace(pathname, { scroll: false }),
+                  );
+                }}
+                className="text-xs font-semibold text-accent-deep underline decoration-1 underline-offset-4 hover:text-ink"
+              >
+                Reset
+              </button>
+            ) : null}
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => apply({ platform: "" })}
               aria-pressed={platform === ""}
-              className={`border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex h-9 items-center gap-1.5 border-b-2 px-2.5 text-[13px] font-semibold transition-colors ${
                 platform === ""
                   ? "border-ink bg-ink text-paper"
-                  : "border-line bg-paper text-ink-soft hover:border-ink/40"
+                  : "border-transparent text-ink-2 hover:border-ink"
               }`}
             >
-              Semua platform
+              Semua
+              <span className="font-mono text-[10px] opacity-60">{total}</span>
             </button>
             {platforms.map((item) => (
               <button
@@ -148,18 +168,14 @@ export function FilterBar({
                 type="button"
                 onClick={() => apply({ platform: item.slug })}
                 aria-pressed={platform === item.slug}
-                className={`border px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex h-9 items-center gap-1.5 border-b-2 px-2.5 text-[13px] font-semibold transition-colors ${
                   platform === item.slug
                     ? "border-ink bg-ink text-paper"
-                    : "border-line bg-paper text-ink-soft hover:border-ink/40"
+                    : "border-transparent text-ink-2 hover:border-ink"
                 }`}
               >
                 {item.short}
-                <span
-                  className={`ml-1.5 font-mono text-[10px] ${
-                    platform === item.slug ? "text-paper/70" : "text-muted"
-                  }`}
-                >
+                <span className="font-mono text-[10px] opacity-60">
                   {item.count}
                 </span>
               </button>
@@ -171,7 +187,7 @@ export function FilterBar({
               aria-label="Filter status"
               value={status}
               onChange={(event) => apply({ status: event.target.value })}
-              className="h-9 w-full border border-line bg-paper px-2 text-xs font-medium text-ink-soft hover:border-ink/40 sm:w-auto"
+              className={`${selectClass} col-span-1 w-full sm:w-auto`}
             >
               {statusOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -184,7 +200,7 @@ export function FilterBar({
               aria-label="Filter format patch"
               value={format}
               onChange={(event) => apply({ format: event.target.value })}
-              className="h-9 w-full border border-line bg-paper px-2 text-xs font-medium text-ink-soft hover:border-ink/40 sm:w-auto"
+              className={`${selectClass} col-span-1 w-full sm:w-auto`}
             >
               {formatOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -193,13 +209,11 @@ export function FilterBar({
               ))}
             </select>
 
-            <span aria-hidden className="mx-1 hidden h-4 w-px bg-line sm:block" />
-
             <select
               aria-label="Urutkan hasil"
               value={sort}
               onChange={(event) => apply({ sort: event.target.value })}
-              className="col-span-2 h-9 w-full border border-line bg-paper px-2 text-xs font-medium text-ink-soft hover:border-ink/40 sm:col-span-1 sm:w-auto"
+              className={`${selectClass} col-span-2 w-full sm:col-span-1 sm:w-auto`}
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -207,19 +221,6 @@ export function FilterBar({
                 </option>
               ))}
             </select>
-
-            {hasFilter ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setTerm("");
-                  startTransition(() => router.replace(pathname, { scroll: false }));
-                }}
-                className="col-span-2 ml-auto inline-flex h-9 items-center gap-1.5 px-2 text-xs font-medium text-muted underline decoration-1 underline-offset-4 hover:text-ink sm:col-span-1"
-              >
-                Reset filter
-              </button>
-            ) : null}
           </div>
         </div>
       </div>

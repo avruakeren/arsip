@@ -1,325 +1,300 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  MagnifyingGlass,
-} from "@phosphor-icons/react/dist/ssr";
-import { CoverPlate } from "@/components/cover-plate";
-import { ProjectCard } from "@/components/project-card";
-import { ProgressBar } from "@/components/progress-bar";
-import { StatusBadge } from "@/components/badges";
+import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { FeaturedPanel } from "@/components/featured-panel";
+import { ProjectRow } from "@/components/project-row";
+import { teams } from "@/content/teams";
 import { loadProjects } from "@/lib/data";
 import {
   catalogStats,
   countByPlatform,
   getPlatform,
-  latestRelease,
   sortByUpdated,
 } from "@/lib/catalog";
-import { formatDate, formatNumber, formatPercent } from "@/lib/format";
-import { patchFormatLabels, statusLabels } from "@/lib/types";
+import { formatNumber } from "@/lib/format";
 import { legalNote } from "@/lib/site";
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <p className="font-mono text-2xl font-medium tracking-tight sm:text-[1.7rem]">
-        {value}
-      </p>
-      <p className="mt-1 text-xs leading-relaxed text-muted">{label}</p>
-    </div>
-  );
-}
+const installSteps = [
+  {
+    title: "Cadangkan ROM",
+    body: "Simpan dump asli di folder terpisah. Jangan pernah menimpa berkas itu dengan hasil patch.",
+  },
+  {
+    title: "Cocokkan checksum",
+    body: "Hitung SHA-1 berkas sumber dan bandingkan dengan yang tercantum di halaman rilis.",
+  },
+  {
+    title: "Terapkan ke salinan",
+    body: "Pakai Flips, UniPatcher, atau tool yang sesuai format. Simpan hasilnya sebagai berkas baru.",
+  },
+  {
+    title: "Uji sebelum main",
+    body: "Kalau layar putih atau teks kacau, ulangi dari cadangan. Jangan menambal hasil yang sudah rusak.",
+  },
+];
 
 export default async function HomePage() {
   const projects = await loadProjects();
   const ordered = sortByUpdated(projects);
   const featured = ordered.find((project) => project.featured) ?? ordered[0];
-  const recent = ordered.slice(0, 3);
-  const active = ordered.filter((project) => project.status !== "released");
   const stats = catalogStats(projects);
   const platformCounts = countByPlatform(projects).filter(
     (platform) => platform.count > 0,
   );
   const featuredPlatform = featured ? getPlatform(featured.platform) : undefined;
-  const featuredRelease = featured ? latestRelease(featured) : undefined;
+  const teamCounts = teams.map((team) => ({
+    team,
+    count: projects.filter((project) => project.teamSlug === team.slug).length,
+  }));
 
   return (
     <>
-      <section className="border-b border-line">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-          <div className="rise">
-            <p className="label-mono text-muted">
-              Arsip komunitas · {stats.projects} proyek tercatat
-            </p>
-            <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.04] tracking-tight text-balance-tight sm:text-5xl lg:text-[3.4rem]">
-              Patch Indonesia, diarsipkan rapi.
-            </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-              Format patch, region ROM, dan hash sumber tercatat. Hanya tautan,
-              tanpa menyimpan ROM.
-            </p>
-
-            <form
-              action="/patch"
-              role="search"
-              className="mt-8 flex max-w-md border border-line bg-paper focus-within:border-ink/50"
-            >
-              <label htmlFor="hero-search" className="sr-only">
-                Cari game atau tim
-              </label>
-              <MagnifyingGlass
-                size={17}
-                weight="bold"
-                aria-hidden
-                className="ml-3 shrink-0 self-center text-muted"
-              />
-              <input
-                id="hero-search"
-                name="q"
-                type="search"
-                placeholder="Cari game, platform, atau tim"
-                className="h-11 w-full bg-transparent px-3 text-sm outline-none placeholder:text-muted/80"
-              />
-              <button
-                type="submit"
-                className="h-11 shrink-0 bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-soft"
-              >
-                Cari
-              </button>
-            </form>
-
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <Link
-                href="/patch"
-                className="font-medium decoration-1 underline-offset-4 hover:underline"
-              >
-                Lihat semua patch
-              </Link>
-              <Link
-                href="/panduan"
-                className="text-muted decoration-1 underline-offset-4 hover:text-ink hover:underline"
-              >
-                Cara memasang patch
-              </Link>
-            </div>
-          </div>
-
-          {featured ? (
-            <aside className="border border-line bg-paper-deep/30 p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-              <p className="label-mono text-muted">Kartu katalog terbaru</p>
-            </div>
-
-              <CoverPlate project={featured} className="mt-4" link={false} />
-
-              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4 text-sm">
-                <div>
-                  <dt className="label-mono text-muted">Platform</dt>
-                  <dd className="mt-1 font-medium">
-                    {featuredPlatform?.short ?? featured.platform}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="label-mono text-muted">Format</dt>
-                  <dd className="mt-1 font-mono text-xs leading-5">
-                    {featuredRelease
-                      ? patchFormatLabels[featuredRelease.format]
-                      : "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="label-mono text-muted">Region ROM</dt>
-                  <dd className="mt-1 font-mono text-xs leading-5">
-                    {featuredRelease?.baseRomRegion ?? "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="label-mono text-muted">Status</dt>
-                  <dd className="mt-1">
-                    <StatusBadge status={featured.status} />
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-4">
-                <ProgressBar value={featured.progressPct} />
-                <div className="mt-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                  <span>{formatPercent(featured.progressPct)}</span>
-                  <span>Diperbarui {formatDate(featured.updatedAt)}</span>
-                </div>
+      <section className="border-b-2 border-ink">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+          <div className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.75fr)] lg:gap-14 lg:py-16">
+            <div className="enter">
+              <div className="flex items-center gap-3">
+                <span aria-hidden className="size-2.5 bg-accent" />
+                <p className="caps text-muted">
+                  Katalog komunitas · {stats.projects} proyek
+                </p>
               </div>
 
-              <Link
-                href={`/patch/${featured.slug}`}
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium decoration-1 underline-offset-4 hover:underline"
+              <h1 className="mt-5 font-display text-[clamp(2rem,5.6vw,4.15rem)] leading-[0.88] tracking-[-0.045em] text-balance-tight">
+                Patch Indonesia,
+                <br />
+                <span className="text-accent">biar tidak hilang.</span>
+              </h1>
+
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">
+                Katalog lintas platform untuk terjemahan buatan komunitas.
+                Format patch, region ROM, dan SHA-1 dicatat; ROM-nya tidak.
+              </p>
+
+              <form
+                action="/patch"
+                role="search"
+                className="mt-8 flex max-w-xl border-2 border-ink bg-paper transition-colors focus-within:border-accent"
               >
-                Buka halaman proyek
-                <ArrowRight size={14} weight="bold" aria-hidden />
-              </Link>
-            </aside>
-          ) : null}
+                <label htmlFor="hero-search" className="sr-only">
+                  Cari game atau tim
+                </label>
+                <MagnifyingGlass
+                  size={18}
+                  weight="bold"
+                  aria-hidden
+                  className="ml-4 shrink-0 self-center text-muted"
+                />
+                <input
+                  id="hero-search"
+                  name="q"
+                  type="search"
+                  placeholder="Cari game, platform, atau tim"
+                  className="h-12 w-full bg-transparent px-3 text-[15px] outline-none placeholder:text-muted/80"
+                />
+                <button
+                  type="submit"
+                  className="h-12 shrink-0 bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink active:translate-y-px"
+                >
+                  Cari
+                </button>
+              </form>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                <Link
+                  href="/patch"
+                  className="font-semibold decoration-1 underline-offset-4 hover:text-accent-deep hover:underline"
+                >
+                  Lihat semua patch
+                </Link>
+                <Link
+                  href="/panduan"
+                  className="text-muted decoration-1 underline-offset-4 hover:text-ink hover:underline"
+                >
+                  Cara memasang
+                </Link>
+              </div>
+            </div>
+
+            {featured ? (
+              <FeaturedPanel
+                project={featured}
+                platform={featuredPlatform}
+                className="enter enter-late"
+              />
+            ) : null}
+          </div>
         </div>
       </section>
 
-      <section className="border-b border-line">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-6 sm:grid-cols-4">
-          <Stat value={String(stats.projects)} label="Proyek di katalog" />
-          <Stat value={String(stats.platforms)} label="Platform tercatat" />
-          <Stat value={String(stats.releases)} label="Rilis terarsip" />
-          <Stat
-            value={stats.lines ? formatNumber(stats.lines) : "—"}
-            label="Baris dialog terpetakan"
-          />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Baru diperbarui
-          </h2>
-          <Link
-            href="/patch"
-            className="inline-flex items-center gap-1.5 text-sm text-muted decoration-1 underline-offset-4 hover:text-ink hover:underline"
-          >
-            Semua patch
-            <ArrowRight size={14} weight="bold" aria-hidden />
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {recent.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+      <section className="border-b-2 border-ink">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-2 px-4 sm:px-6 lg:grid-cols-4">
+          {[
+            { value: formatNumber(stats.projects), label: "Proyek tercatat" },
+            { value: formatNumber(stats.platforms), label: "Platform" },
+            { value: formatNumber(stats.releases), label: "Rilis" },
+            {
+              value: stats.lines ? formatNumber(stats.lines) : "—",
+              label: "Baris dialog",
+            },
+          ].map((stat, index) => (
+            <div
+              key={stat.label}
+              className={`border-line py-6 md:border-l md:px-6 ${
+                index % 2 === 1 ? "border-l pl-4 md:pl-6" : ""
+              } ${index < 2 ? "border-b md:border-b-0" : ""} ${
+                index === 0 ? "md:border-l-0 md:pl-0" : ""
+              }`}
+            >
+              <p className="font-display text-[2rem] leading-none tracking-[-0.02em] sm:text-[2.5rem]">
+                {stat.value}
+              </p>
+              <p className="mt-2 text-xs text-muted">{stat.label}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      {active.length > 0 ? (
-        <section className="border-y border-line bg-paper-deep/30">
-          <div className="mx-auto max-w-6xl px-5 py-12">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Sedang dikerjakan
-              </h2>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                {active.length} proyek berjalan
-              </p>
-            </div>
-
-            <ul className="mt-6 divide-y divide-line border-y border-line">
-              {active.map((project) => {
-                const platform = getPlatform(project.platform);
-                return (
-                  <li
-                    key={project.slug}
-                    className="grid gap-3 py-4 sm:grid-cols-[1fr_170px_150px] sm:items-center"
-                  >
-                    <div>
-                      <Link
-                        href={`/patch/${project.slug}`}
-                        className="font-semibold tracking-tight decoration-1 underline-offset-4 hover:underline"
-                      >
-                        {project.titleEn}
-                      </Link>
-                      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                        {platform?.short ?? project.platform} ·{" "}
-                        {statusLabels[project.status]}
-                      </p>
-                    </div>
-                    <ProgressBar value={project.progressPct} />
-                    <p className="font-mono text-[11px] text-muted sm:text-right">
-                      {formatPercent(project.progressPct)} ·{" "}
-                      {formatDate(project.updatedAt)}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-          <div>
-            <h2 className="max-w-sm text-2xl font-semibold leading-tight tracking-tight text-balance-tight">
-              Arsip yang bisa diperiksa, bukan sekadar kumpulan tautan.
-            </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-              Tiap halaman proyek mencatat hal yang biasanya hilang di unggahan
-              forum: region ROM, hash, format patch, dan catatan tiap rilis.
-            </p>
-            <Link
-              href="/tentang"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium decoration-1 underline-offset-4 hover:underline"
-            >
-              Kebijakan arsip
-              <ArrowRight size={14} weight="bold" aria-hidden />
-            </Link>
-          </div>
-
-          <ol className="divide-y divide-line border-y border-line">
-            {[
-              {
-                title: "Sumber diverifikasi",
-                body: "SHA-1 ROM dasar dicantumkan supaya kamu tahu patch dibuat dari dump yang mana.",
-              },
-              {
-                title: "Patch, bukan ROM",
-                body: "Berkas game tidak pernah di-host di sini. Semua unduhan mengarah ke penyimpanan pembuat patch.",
-              },
-              {
-                title: "Progres apa adanya",
-                body: "Persentase dihitung dari baris atau bab yang benar-benar selesai, bukan perkiraan.",
-              },
-            ].map((item, index) => (
-              <li key={item.title} className="grid gap-2 py-5 sm:grid-cols-[48px_1fr]">
-                <span className="label-mono text-muted">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="font-semibold tracking-tight">{item.title}</h3>
-                  <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
-                    {item.body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 py-10">
-          <h2 className="text-sm font-semibold tracking-tight">
-            Platform yang tercatat
+      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 sm:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-3xl leading-none tracking-[-0.02em] sm:text-4xl">
+            Katalog
           </h2>
-          <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr">
+          <p className="caps text-muted">
+            {formatNumber(projects.length)} entri · {platformCounts.length}{" "}
+            platform
+          </p>
+        </div>
+
+        <div className="mt-7 border-t-2 border-ink">
+          <div className="hidden grid-cols-[76px_minmax(0,1fr)_150px_150px_96px_92px] gap-x-5 border-b border-line px-2 pb-2 lg:grid">
+            <span className="caps text-muted">No.</span>
+            <span className="caps text-muted">Judul</span>
+            <span className="caps text-muted">Platform</span>
+            <span className="caps text-muted">Progres</span>
+            <span className="caps text-muted">Status</span>
+            <span className="caps text-right text-muted">Diperbarui</span>
+          </div>
+
+          {ordered.map((project) => (
+            <ProjectRow key={project.slug} project={project} />
+          ))}
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
             {platformCounts.map((platform) => (
               <Link
                 key={platform.slug}
                 href={`/patch?platform=${platform.slug}`}
-                className="group flex items-baseline justify-between gap-2 bg-paper px-3 py-3 transition-colors hover:bg-paper-deep/60"
+                className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted underline-offset-4 hover:text-accent-deep hover:underline"
               >
-                <span className="text-sm font-medium">{platform.short}</span>
-                <span className="font-mono text-[10px] text-muted group-hover:text-ink">
-                  {platform.count}
-                </span>
+                {platform.short} {platform.count}
               </Link>
             ))}
+          </div>
+          <Link
+            href="/patch"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold decoration-1 underline-offset-4 hover:text-accent-deep hover:underline"
+          >
+            Buka katalog lengkap
+            <ArrowRight size={14} weight="bold" aria-hidden />
+          </Link>
+        </div>
+      </section>
+
+      <section className="border-y-2 border-ink bg-paper-2">
+        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.5fr] lg:gap-16">
+            <div>
+              <h2 className="font-display text-3xl leading-[0.9] tracking-[-0.03em] sm:text-4xl">
+                Pasang tanpa
+                <br />
+                merusak ROM.
+              </h2>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+                Empat langkah yang sama untuk IPS, BPS, xdelta, dan PPF. Sisanya
+                urusan tool.
+              </p>
+              <Link
+                href="/panduan"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold decoration-1 underline-offset-4 hover:text-accent-deep hover:underline"
+              >
+                Panduan lengkap
+                <ArrowRight size={14} weight="bold" aria-hidden />
+              </Link>
+            </div>
+
+            <ol className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+              {installSteps.map((step, index) => (
+                <li key={step.title} className="border-t-2 border-ink pt-3">
+                  <div className="flex items-baseline gap-3">
+                    <span
+                      aria-hidden
+                      className="font-display text-2xl leading-none text-accent"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-[15px] font-semibold tracking-[-0.01em]">
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {step.body}
+                  </p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-line bg-accent-soft">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl text-sm leading-relaxed text-accent">
+      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-3xl leading-none tracking-[-0.02em] sm:text-4xl">
+            Tim
+          </h2>
+          <Link
+            href="/tim"
+            className="caps text-muted underline-offset-4 hover:text-accent-deep hover:underline"
+          >
+            Semua tim
+          </Link>
+        </div>
+
+        <ul className="mt-6 border-t-2 border-ink">
+          {teamCounts.map(({ team, count }) => (
+            <li key={team.slug}>
+              <Link
+                href={`/tim/${team.slug}`}
+                className="group flex items-center justify-between gap-4 border-b border-line px-2 py-4 transition-colors hover:bg-ink hover:text-paper"
+              >
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold tracking-[-0.01em]">
+                    {team.name}
+                  </p>
+                  <p className="mt-1 line-clamp-1 text-xs text-muted group-hover:text-paper/55">
+                    {team.description}
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-muted group-hover:text-paper/55">
+                  {count} proyek
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-t-2 border-ink">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="max-w-3xl text-sm leading-relaxed text-muted">
             {legalNote}
           </p>
           <Link
             href="/tentang"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-accent decoration-1 underline-offset-4 hover:underline"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold decoration-1 underline-offset-4 hover:text-accent-deep hover:underline"
           >
-            Selengkapnya
+            Kebijakan arsip
             <ArrowRight size={14} weight="bold" aria-hidden />
           </Link>
         </div>

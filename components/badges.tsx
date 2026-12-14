@@ -1,43 +1,33 @@
 import {
   patchFormatLabels,
   statusLabels,
+  statusShortLabels,
   type PatchFormat,
   type ProjectStatus,
 } from "@/lib/types";
 
-const statusStyles: Record<ProjectStatus, { className: string; dot: string }> = {
-  released: {
-    className: "border-accent/35 bg-accent-soft text-accent",
-    dot: "bg-accent",
-  },
-  in_progress: {
-    className: "border-warn/35 bg-warn-soft text-warn",
-    dot: "bg-warn",
-  },
-  hiatus: {
-    className: "border-line bg-paper text-muted",
-    dot: "bg-muted/60",
-  },
-  cancelled: {
-    className: "border-line bg-paper text-muted",
-    dot: "bg-muted/40",
-  },
+const statusStyles: Record<ProjectStatus, string> = {
+  released: "border border-current text-current",
+  in_progress: "border border-accent bg-accent text-accent-ink",
+  hiatus: "border border-current text-current opacity-65",
+  cancelled: "border border-muted bg-muted text-paper",
 };
 
 export function StatusBadge({
   status,
+  long = false,
   className = "",
 }: {
   status: ProjectStatus;
+  long?: boolean;
   className?: string;
 }) {
-  const style = statusStyles[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${style.className} ${className}`}
+      className={`inline-flex h-6 items-center whitespace-nowrap px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${statusStyles[status]} ${className}`}
+      title={statusLabels[status]}
     >
-      <span className={`size-1.5 ${style.dot}`} aria-hidden />
-      {statusLabels[status]}
+      {long ? statusLabels[status] : statusShortLabels[status]}
     </span>
   );
 }
@@ -45,7 +35,7 @@ export function StatusBadge({
 export function SampleBadge({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap border border-line bg-paper px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted ${className}`}
+      className={`inline-flex h-6 items-center whitespace-nowrap border border-dashed border-current px-2 font-mono text-[10px] uppercase tracking-[0.08em] opacity-70 ${className}`}
       title="Entri contoh untuk memperlihatkan tata letak, bukan rilis nyata"
     >
       Contoh
@@ -62,7 +52,7 @@ export function FormatBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-soft ${className}`}
+      className={`inline-flex h-6 items-center whitespace-nowrap border border-current px-2 font-mono text-[10px] uppercase tracking-[0.08em] ${className}`}
     >
       {patchFormatLabels[format]}
     </span>

@@ -9,9 +9,11 @@ import type { ReleaseLink } from "@/lib/types";
 export function ReleaseLinkRow({ link }: { link: ReleaseLink }) {
   if (!link.url) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-dashed border-line bg-paper px-3 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-dashed border-line px-4 py-3">
         <span className="text-sm text-muted">{link.label}</span>
-        <span className="label-mono text-muted">Belum tersedia</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+          Belum tersedia
+        </span>
       </div>
     );
   }
@@ -25,19 +27,16 @@ export function ReleaseLinkRow({ link }: { link: ReleaseLink }) {
       href={link.url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="group flex flex-wrap items-center justify-between gap-2 border border-line bg-paper px-3 py-2.5 transition-colors hover:border-ink/40 hover:bg-paper-deep/30"
+      className="group flex flex-wrap items-center justify-between gap-2 border-2 border-ink px-4 py-3 transition-colors hover:bg-ink hover:text-paper active:translate-y-px"
     >
-      <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
-        <ArrowSquareOut
-          size={15}
-          weight="bold"
-          aria-hidden
-          className="text-muted group-hover:text-ink"
-        />
+      <span className="inline-flex items-center gap-2 text-sm font-semibold">
+        <ArrowSquareOut size={15} weight="bold" aria-hidden />
         {link.label}
       </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="label-mono text-muted">{host}</span>
+      <span className="inline-flex items-center gap-2">
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted group-hover:text-paper/60">
+          {host}
+        </span>
         {trusted ? (
           <>
             <SealCheck
@@ -54,7 +53,7 @@ export function ReleaseLinkRow({ link }: { link: ReleaseLink }) {
               size={14}
               weight="fill"
               aria-hidden
-              className="text-warn"
+              className="text-accent"
             />
             <span className="sr-only">Host belum terverifikasi</span>
           </>

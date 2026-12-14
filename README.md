@@ -52,11 +52,24 @@ rilis, tautan, dan menyambungkan Supabase.
 
 ```
 app/            rute dan metadata
-components/     header, kartu, filter, badge, hash copy
+components/     header, footer, baris katalog, filter, badge, peta patch
 content/        seed katalog
 lib/            tipe, query, data adapter, panduan, format
 supabase/       schema.sql + seed.sql
 ```
+
+## Peta patch
+
+Halaman detail proyek bisa memperlihatkan peta blok byte dari berkas patch
+sungguhan. Peta hanya menyimpan offset dan panjang blok, bukan isi ROM.
+
+```bash
+node scripts/parse-ips.mjs ../summon-night-id/build/swordcraft-id.ips \
+  summon-night-swordcraft-story 8388608 \
+  content/patch-maps/summon-night-swordcraft-story.json
+```
+
+Hasilnya dibaca oleh `lib/patch-map.ts`. Proyek tanpa peta tetap tampil normal.
 
 ## Prinsip
 
