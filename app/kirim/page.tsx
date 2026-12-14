@@ -98,9 +98,9 @@ export default function SubmitPage() {
                 Sementara ini
               </SectionTitle>
               <p className="mt-5 text-[15px] leading-relaxed text-muted">
-                Penambahan proyek dilakukan manual oleh pengelola arsip. Struktur
-                data untuk formulir, akun, dan moderasi sudah disiapkan, jadi
-                fase berikutnya tidak perlu membongkar katalog.
+                Penambahan proyek dilakukan oleh pengelola arsip lewat panel
+                internal yang butuh login. Formulir publik belum dibuka, jadi
+                belum ada akun, antrean moderasi, atau kanal kiriman untuk umum.
               </p>
             </section>
           </div>

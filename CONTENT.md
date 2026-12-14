@@ -1,9 +1,78 @@
 # Mengelola konten
 
-Situs ini punya dua sumber data. Tanpa konfigurasi apa pun, katalog dibaca dari
-`content/projects.ts`. Kalau env Supabase diisi, katalog dibaca dari database.
+Ada dua jalur: panel **`/admin`** (butuh Supabase) atau mengedit seed
+`content/projects.ts`. Situs publik selalu read-only.
 
-## 1. Menambah proyek tanpa Supabase
+## 1. Menyiapkan Supabase dan panel admin
+
+1. Buat project gratis di <https://supabase.com>.
+2. Buka SQL Editor, jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`.
+   Seed wajib supaya lima entri lama tetap ada setelah database jadi sumber
+   utama.
+3. Authentication → Users → **Add user**. Isi email dan password. Lalu matikan
+   pendaftaran publik di Authentication → Providers → Email.
+4. Bucket `screenshots` dibuat otomatis oleh `schema.sql` (public read, tulis
+   hanya untuk authenticated). Kalau project sudah lama, jalankan ulang skema;
+   semua perintahnya idempoten.
+5. Salin **Project URL** dan **anon public key** dari Settings → API, lalu isi
+   `.env.local`:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=xxxx
+```
+
+6. Jalankan `npm run dev`, buka `/masuk`, dan login dengan akun langkah 3.
+7. Tambahkan dua env yang sama di Vercel → Settings → Environment Variables,
+   lalu redeploy.
+
+Catatan keamanan:
+
+- Semua user `authenticated` dianggap admin karena pendaftaran publik dimatikan.
+  Jangan buat akun untuk orang yang tidak boleh menulis.
+- Jangan pernah menaruh service role key di env `NEXT_PUBLIC_*`.
+- `/admin` dan `/masuk` tidak ditautkan dari navigasi publik dan diblok di
+  `robots.txt`, tetapi bukan pengganti autentikasi.
+
+Kalau env kosong, situs tetap jalan dari seed dan `/admin` menampilkan panduan
+setup. Formulir tidak aktif.
+
+## 2. Menambah atau mengedit entri lewat `/admin`
+
+- `/admin` — daftar entri, status, tanggal update, dan tombol hapus.
+- `/admin/baru` — formulir entri kosong. Nomor katalog diisi otomatis.
+- `/admin/[slug]` — edit entri yang sudah ada.
+
+Bagian formulir:
+
+1. **Identitas** — judul, slug, nomor katalog, platform, tim, status, tahun,
+   developer, publisher, genre. Kalau tim belum ada, pilih “Tim baru…” dan isi
+   namanya; tim dibuat otomatis.
+2. **Progres** — persen total, catatan, hitungan dialog, dan cakupan per
+   kategori.
+3. **Deskripsi** — ringkasan satu kalimat dan paragraf (satu paragraf per baris).
+4. **Tangkapan layar** — unggah JPG/PNG/WebP maksimal 5 MB. Berkas masuk ke
+   bucket `screenshots`, bukan repo. Alt wajib; caption opsional. Ukuran gambar
+   dibaca otomatis oleh browser.
+5. **Rilis & tautan** — bisa ditambah dan dihapus. Satu rilis berisi versi,
+   tanggal, format, ukuran byte, region ROM, SHA-1, catatan perubahan,
+   kebutuhan, langkah pemasangan, dan beberapa tautan mirror.
+6. **Riwayat** — catatan perubahan proyek.
+
+Aturan teknis:
+
+- SHA-1 wajib 40 karakter hex; disimpan huruf besar.
+- Tautan wajib `https://`. Kosongkan URL kalau belum ada; jangan mengarang.
+- `verified` hanya dicentang setelah kamu memeriksa isi tautan sendiri.
+- Slug dikunci saat mengedit supaya URL lama tidak mati.
+- Nomor katalog harus unik dengan format `AP-000`.
+- Gambar yang dihapus dari formulir tidak otomatis dihapus dari Storage; hapus
+  manual di dashboard Supabase kalau perlu.
+- Tidak ada status draf. Sekali simpan, entri langsung tayang.
+- Menghapus entri juga menghapus rilis, tautan, riwayat, dan gambar di folder
+  Storage slug tersebut.
+
+## 3. Menambah proyek tanpa Supabase
 
 Edit `content/projects.ts`, tambahkan satu objek `Project`. Salinan lengkap
 dengan komentar ada di `content/_template.ts` — tinggal disalin, tidak diimpor
@@ -58,56 +127,36 @@ links: [
 Tim ditambahkan di `content/teams.ts`. Platform baru ditambahkan di
 `content/platforms.ts` lalu dipakai sebagai `platform.slug`.
 
-## 2. Menyambungkan Supabase
+## 4. Menambah rilis baru lewat database
 
-1. Buat project gratis di <https://supabase.com>.
-2. Buka SQL Editor, jalankan isi `supabase/schema.sql`, lalu `supabase/seed.sql`.
-3. Salin **Project URL** dan **anon public key** dari Settings → API.
-4. Isi env lokal (`.env.local`):
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=xxxx
-```
-
-5. Tambahkan dua env yang sama di Vercel → Project → Settings → Environment
-   Variables, lalu redeploy.
-
-Situs membaca view `public.projects_full`, yang mengembalikan JSON dengan bentuk
-sama seperti tipe `Project`. Kalau query gagal, situs jatuh ke seed lokal dan
-mencetak satu peringatan di log — bukan halaman error.
-
-Semua tabel memakai RLS read-only untuk `anon`. Penulisan dilakukan lewat
-Supabase Studio (Table Editor) atau service role. Jangan menaruh service role
-key di env `NEXT_PUBLIC_*`.
-
-## 3. Menambah rilis baru
+Kalau tidak memakai `/admin`, cara manualnya:
 
 1. Tambah baris di `releases` (atau array `releases` pada seed).
-2. Perbarui `progress_pct`, `dialogue_done`, dan `updated_at` proyek.
-3. Tambah link di `release_links` dengan `verified = true` setelah diperiksa.
+2. Tambah link di `release_links` dengan `verified = true` setelah diperiksa.
+3. Perbarui `progress_pct`, `dialogue_done`, `coverage`, dan `install` proyek.
 4. Tambah catatan di `project_updates` supaya riwayat proyek terlihat.
-5. Perbarui `coverage` dan `install` kalau rincian atau langkahnya berubah.
 
-`updated_at` juga otomatis diisi tanggal hari ini oleh trigger setiap kali baris
-proyek diubah.
+`updated_at` otomatis diisi tanggal hari ini oleh trigger setiap kali baris
+proyek diubah. Setelah menulis langsung ke database, halaman publik memakai
+`revalidate = 300`, jadi perubahan muncul paling lambat lima menit atau setelah
+simpan lewat `/admin`.
 
-## 4. Aturan konten
+## 5. Aturan konten
 
-- Jangan pernah mengunggah ROM, ISO, atau berkas patch ke repo ini. Hanya
-  tautan.
+- Jangan pernah mengunggah ROM, ISO, atau berkas patch ke repo maupun Storage.
+  Hanya tautan.
 - Setiap rilis sebaiknya punya `baseRomSha1`. Tanpa checksum, pengguna tidak
   bisa memastikan dump yang benar.
 - Progres harus bisa dijelaskan. Jangan membulatkan 1,2% menjadi 2%.
 - Entri contoh wajib `isSample: true`, dan tidak boleh diberi tautan unduh.
-- Screenshot harus tangkapan asli karyamu sendiri, disimpan di
-  `public/tangkapan/` sebagai webp, dengan `alt` yang menjelaskan isi. Jangan
-  memakai mockup atau gambar hasil generate.
+- Screenshot harus tangkapan asli karyamu sendiri. Lewat admin, berkas masuk ke
+  bucket `screenshots`. Untuk seed manual, simpan sebagai webp di
+  `public/tangkapan/`. Jangan memakai mockup atau gambar hasil generate.
 - `coverage` diisi per kategori dan angkanya harus bisa dijelaskan. Kalau satu
   kategori belum disentuh, tulis `pct: 0` dengan catatan "Belum dimulai".
 - Kalau memakai terjemahan orang lain, cantumkan izin dan kredit di deskripsi.
 
-## 5. Deploy
+## 6. Deploy
 
 ```bash
 npm run build
@@ -115,11 +164,11 @@ npm run start
 ```
 
 Di Vercel: import repo, framework terdeteksi otomatis, isi `NEXT_PUBLIC_SITE_URL`
-dengan domain final. Tidak ada build step tambahan.
+dengan domain final dan dua env Supabase. Tidak ada build step tambahan.
 
-## 6. Fase berikutnya
+## 7. Fase berikutnya
 
-Struktur sekarang sengaja read-only. Untuk fase 2, tabel yang perlu ditambah:
-`profiles`, `comments`, `ratings`, `submissions`, dan `download_events`. Halaman
-`/kirim` sudah menyiapkan daftar data yang harus dikumpulkan sebelum formulir
-dibuka.
+Panel `/admin` hanya untuk pengelola. Kalau nanti orang lain boleh mengirim,
+jangan langsung tayang: tambah tabel `submissions` dengan status `pending`,
+formulir publik tanpa akun, rate limit, dan persetujuan manual. Tabel lain yang
+masih ditunda: `profiles`, `comments`, `ratings`, dan `download_events`.

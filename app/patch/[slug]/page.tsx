@@ -76,7 +76,11 @@ export default async function ProjectPage({
     version: release?.version,
     dateModified: project.updatedAt,
     url: `${site.url}/patch/${project.slug}`,
-    image: project.screenshots?.map((shot) => `${site.url}${shot.src}`),
+    image: project.screenshots?.length
+      ? project.screenshots.map((shot) =>
+          /^https?:\/\//.test(shot.src) ? shot.src : `${site.url}${shot.src}`,
+        )
+      : undefined,
     creator: team ? { "@type": "Organization", name: team.name } : undefined,
     isBasedOn: { "@type": "VideoGame", name: project.titleEn },
   };

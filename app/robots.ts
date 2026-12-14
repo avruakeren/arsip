@@ -4,7 +4,11 @@ import { site } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   const base = site.url.replace(/\/$/, "");
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/admin", "/admin/", "/masuk"],
+    },
     sitemap: `${base}/sitemap.xml`,
   };
 }

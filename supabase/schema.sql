@@ -1,6 +1,6 @@
 -- Arsip Patch ID — skema katalog
 -- Jalankan di Supabase SQL Editor. Aman diulang.
--- Fase 1 hanya butuh baca publik; semua penulisan lewat Studio / service role.
+-- Publik hanya membaca. Penulisan dilakukan lewat /admin oleh user authenticated.
 
 create extension if not exists pg_trgm;
 
@@ -257,3 +257,66 @@ join public.platforms pl on pl.id = p.platform_id
 left join public.teams t on t.id = p.team_id;
 
 grant select on public.projects_full to anon, authenticated;
+
+-- Penulisan admin. Semua user authenticated dianggap pengelola karena
+-- pendaftaran publik wajib dimatikan di Authentication → Providers → Email.
+drop policy if exists "platforms admin write" on public.platforms;
+create policy "platforms admin write" on public.platforms
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists "teams admin write" on public.teams;
+create policy "teams admin write" on public.teams
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists "projects admin write" on public.projects;
+create policy "projects admin write" on public.projects
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists "releases admin write" on public.releases;
+create policy "releases admin write" on public.releases
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists "release_links admin write" on public.release_links;
+create policy "release_links admin write" on public.release_links
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists "project_updates admin write" on public.project_updates;
+create policy "project_updates admin write" on public.project_updates
+  for all to authenticated using (true) with check (true);
+
+grant insert, update, delete on public.platforms, public.teams,
+  public.projects, public.releases, public.release_links,
+  public.project_updates to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+-- Bucket gambar. Public read, tulis hanya untuk authenticated.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'screenshots',
+  'screenshots',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "screenshots public read" on storage.objects;
+create policy "screenshots public read" on storage.objects
+  for select to anon, authenticated using (bucket_id = 'screenshots');
+
+drop policy if exists "screenshots admin insert" on storage.objects;
+create policy "screenshots admin insert" on storage.objects
+  for insert to authenticated with check (bucket_id = 'screenshots');
+
+drop policy if exists "screenshots admin update" on storage.objects;
+create policy "screenshots admin update" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'screenshots')
+  with check (bucket_id = 'screenshots');
+
+drop policy if exists "screenshots admin delete" on storage.objects;
+create policy "screenshots admin delete" on storage.objects
+  for delete to authenticated using (bucket_id = 'screenshots');
